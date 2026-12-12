@@ -78,26 +78,101 @@ a{color:var(--accent)}
   .card,.tile{break-inside:avoid;border-color:#bbb}
   .signoff{display:block;margin-top:24px;border-top:1px solid #999;padding-top:12px}
 }
+
+/* ===== App shell: title bar, side menu, Fluent-style surfaces ===== */
+:root{
+  --page:#f5f5f5; --surface:#ffffff; --ink:#242424; --ink2:#616161; --muted:#8a8a8a;
+  --grid:#e6e6e6; --axis:#c7c7c7; --line:#e0e0e0;
+  --brand:#0f6cbd; --brand-hover:#115ea3; --brand-ink:#ffffff; --nav:#fafafa; --nav-hover:#ebebeb; --nav-sel:#e0e0e0;
+  --accent:#0f6cbd; --shadow:0 0 2px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --page:#141414; --surface:#292929; --ink:#ffffff; --ink2:#d6d6d6; --muted:#adadad;
+    --grid:#3d3d3d; --axis:#525252; --line:#3d3d3d;
+    --brand:#115ea3; --brand-hover:#0f548c; --nav:#1f1f1f; --nav-hover:#333333; --nav-sel:#3d3d3d;
+    --accent:#62abf5; --shadow:0 0 2px rgba(0,0,0,.24),0 2px 4px rgba(0,0,0,.28); }
+}
+body{font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;display:grid;grid-template-columns:272px minmax(0,1fr);grid-template-rows:48px auto;min-height:100vh}
+.titlebar{grid-column:1/-1;position:sticky;top:0;z-index:30;height:48px;background:var(--brand);color:#fff;display:flex;align-items:center;gap:10px;padding:0 16px}
+.titlebar .logo{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,.18)}
+.titlebar .appname{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titlebar .badge{margin-left:auto;font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap}
+.burger{display:none;background:none;border:0;color:#fff;width:36px;height:36px;border-radius:4px;cursor:pointer;place-items:center}
+.burger:hover{background:rgba(255,255,255,.16)}
+nav{position:sticky;top:48px;align-self:start;height:calc(100vh - 48px);overflow-y:auto;display:flex;flex-direction:column;flex-wrap:nowrap;gap:2px;margin:0;padding:8px 6px 12px;background:var(--nav);border-bottom:0;border-right:1px solid var(--line)}
+nav .navgroup{font-size:12px;font-weight:600;color:var(--ink2);padding:12px 12px 4px}
+nav .navspacer{flex:1}
+nav button{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:4px;padding:9px 12px;color:var(--ink);font-size:14px;min-height:40px}
+nav button:hover{background:var(--nav-hover)}
+nav button svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+nav button span{flex:1}
+nav button[aria-selected=true]{background:var(--nav-sel);font-weight:600;border-bottom-color:transparent}
+nav button[aria-selected=true]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--accent)}
+nav button[aria-selected=true] svg{color:var(--accent)}
+nav .count{font-style:normal;font-size:12px;font-weight:600;min-width:22px;text-align:center;padding:1px 6px;border-radius:999px;background:var(--accent);color:#fff}
+nav .count:empty{display:none}
+.scrim{display:none}
+.wrap{max-width:1240px;width:100%;margin:0;padding:0 28px 64px}
+header{padding:22px 0 6px}
+h1{font-size:24px;font-weight:600}
+h2{font-size:18px;font-weight:600}
+h3{font-size:15px;font-weight:600}
+.small,.card .cap,label,.tile .k,.tile .d{font-size:12.500px}
+.tile,.card,.col{border-radius:8px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.tile .v{font-size:28px;font-weight:600}
+select,button.btn,input[type=text],input[type=search],input[type=number],textarea{border-radius:4px!important;border:1px solid var(--axis);border-bottom-color:var(--ink2);min-height:32px}
+select,button.btn{padding:5px 10px;min-height:32px}
+select:focus,input:focus,textarea:focus{outline:none;border-bottom:2px solid var(--accent)}
+button.btn{font-weight:600}
+button.btn:hover{background:var(--nav-hover)}
+#btnPrint,#askSave,.storycard a{background:var(--brand);border-color:var(--brand);color:#fff;border-radius:4px!important}
+#btnPrint:hover,#askSave:hover{background:var(--brand-hover)}
+table{font-size:13px}
+th{font-size:12px}
+.tk{background:var(--surface);border-radius:6px}
+.tk button{border-radius:4px}
+.pill,.flag .tag{border-radius:4px}
+.readout{border-left:4px solid var(--accent)}
+@media (max-width:860px){
+  body{grid-template-columns:minmax(0,1fr)}
+  .burger{display:grid}
+  .titlebar .badge{font-size:11px}
+  nav{position:fixed;left:0;top:48px;width:280px;z-index:25;transform:translateX(-100%);transition:transform .18s ease;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  body.navopen nav{transform:none}
+  body.navopen .scrim{display:block;position:fixed;inset:48px 0 0 0;background:rgba(0,0,0,.35);z-index:20}
+  .wrap{padding:0 16px 48px}
+}
+@media print{ body{display:block} .titlebar,.scrim{display:none!important} }
 </style>
 </head>
 <body>
+<div class="titlebar">
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
+  <span class="logo" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 17S3 12.5 3 7.8A3.8 3.8 0 0 1 10 5.6 3.8 3.8 0 0 1 17 7.8C17 12.5 10 17 10 17Z" fill="#fff"/></svg></span>
+  <span class="appname">Strep A Clinic Read-out</span>
+  <span class="badge">Synthetic data only</span>
+</div>
+
+<nav role="tablist" id="sidenav" aria-label="Sections">
+  <div class="navgroup">See</div>
+  <button role="tab" data-tab="overview" aria-selected="true"><svg viewBox="0 0 20 20"><path d="M3 16V9m5 7V4m5 12v-5m4 5V7" /></svg><span>What is happening</span></button>
+  <button role="tab" data-tab="difference" aria-selected="false"><svg viewBox="0 0 20 20"><path d="M3 6h5l4 8h5M3 14h5l1-2m2-4 1-2h5"/></svg><span>Did it make a difference</span></button>
+  <button role="tab" data-tab="trust" aria-selected="false"><svg viewBox="0 0 20 20"><path d="M10 3 3 16h14L10 3Zm0 5v4m0 2v.5"/></svg><span>Check before you trust</span><i class="count" id="navTrust"></i></button>
+  <div class="navgroup">Do</div>
+  <button role="tab" data-tab="team" aria-selected="false"><svg viewBox="0 0 20 20"><path d="M3 9.5 10 4l7 5.5V16H3V9.5Zm5 6.5v-4h4v4"/></svg><span>For the clinic team</span></button>
+  <button role="tab" data-tab="actions" aria-selected="false"><svg viewBox="0 0 20 20"><path d="M4 5.5 5.5 7 8 4m-4 6.5L5.5 12 8 9m-4 6.5L5.5 17 8 14m3-8.5h6m-6 5h6m-6 5h6"/></svg><span>Actions</span><i class="count" id="navActions"></i></button>
+  <button role="tab" data-tab="people" aria-selected="false"><svg viewBox="0 0 20 20"><circle cx="7.5" cy="7" r="2.8"/><path d="M2.5 16c.4-3 2.4-4.5 5-4.5s4.6 1.500 5 4.5m.5-11.500a2.600 2.600 0 0 1 0 5m1.500 2c1.800.6 2.800 2 3 4.500"/></svg><span>People to follow up</span></button>
+  <button role="tab" data-tab="ask" aria-selected="false"><svg viewBox="0 0 20 20"><path d="M5 3h10v14H5V3Zm3 4h4m-4 3h4m-4 3h2"/></svg><span>Extra questions</span></button>
+  <div class="navspacer"></div>
+  <button role="tab" data-tab="about" aria-selected="false"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 9v5m0-7.500v.5"/></svg><span>About and limits</span></button>
+</nav>
+<div class="scrim" id="scrim"></div>
+
 <div class="wrap">
 <header>
-  <h1>Strep A Clinic Read-out</h1>
-  <p class="sub">Testing, positivity and time to treatment, community by community, with the checks a person should make before acting on it.</p>
-  <div class="synthetic">Synthetic data only. Every record is made up by a script. No real people, clinics or communities.</div>
+  <h1 id="pageTitle">What is happening</h1>
+  <p class="sub" id="pageSub">Testing, positivity and time to treatment, community by community.</p>
 </header>
-
-<nav role="tablist">
-  <button role="tab" data-tab="overview" aria-selected="true">1. What is happening</button>
-  <button role="tab" data-tab="difference" aria-selected="false">2. Did it make a difference</button>
-  <button role="tab" data-tab="trust" aria-selected="false">3. Check before you trust</button>
-  <button role="tab" data-tab="team" aria-selected="false">4. For the clinic team</button>
-  <button role="tab" data-tab="actions" aria-selected="false">5. Actions</button>
-  <button role="tab" data-tab="people" aria-selected="false">6. People to follow up</button>
-  <button role="tab" data-tab="ask" aria-selected="false">7. Extra questions</button>
-  <button role="tab" data-tab="about" aria-selected="false">About and limits</button>
-</nav>
 
 <!-- ================= BRONZE ================= -->
 <section id="tab-overview">
@@ -211,7 +286,7 @@ a{color:var(--accent)}
 .storycard a{display:inline-block;padding:12px 18px;border-radius:999px;background:var(--poct);color:#fff;text-decoration:none;font-weight:600}
 textarea{font:inherit;width:100%;min-height:60px;padding:8px;border:1px solid var(--axis);border-radius:6px;background:var(--surface);color:var(--ink)}
 </style>
-  <h2>For the clinic team</h2>
+
   <p>A page to come back to each week: what is likely to be coming, what is broken in the community that needs help, how the week's swabbing is going, and a quick refresher on the swab and the analyser.</p>
   <div class="filters"><div><label for="fTeam">Your community</label><select id="fTeam"></select></div></div>
 
@@ -314,7 +389,7 @@ textarea{font:inherit;width:100%;min-height:60px;padding:8px;border:1px solid va
 
 <!-- ================= PEOPLE ================= -->
 <section id="tab-people" hidden>
-  <h2>People to follow up</h2>
+
   <p>One community's follow-up list, like a simple contact manager. Every card comes from a recorded fact and a date: an injection that is due, a Strep A result with no treatment on record, a lab result still to come. Cards are in date order. Nothing here rates a person's risk or says what care they need: the clinic team decides that.</p>
   <div class="filters">
     <div><label for="fPplC">Community</label><select id="fPplC"></select></div>
@@ -410,7 +485,24 @@ const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x===b));
   ['overview','difference','trust','team','actions','people','ask','about'].forEach(t => $('tab-'+t).hidden = t!==b.dataset.tab);
+  $('pageTitle').textContent = b.querySelector('span').textContent;
+  $('pageSub').textContent = SUBS[b.dataset.tab];
+  document.body.classList.remove('navopen'); $('burger').setAttribute('aria-expanded','false');
 });
+const SUBS = {
+  overview:'Testing, positivity and time to treatment, community by community.',
+  difference:'Point-of-care testing against communities still waiting, and what cannot be claimed.',
+  trust:'Communities going quiet and data that needs a person to check it.',
+  team:'What is coming, what is broken, this week\'s swabs and a refresher.',
+  actions:'What to do about the findings, and who is best placed to do it.',
+  people:'Who is overdue, who is next, who is coming up and who is waiting.',
+  ask:'A short form the clinic can add at the swab, and what the answers show.',
+  about:'What this is, who it is for, and what it does not claim.' };
+$('burger').onclick = () => { const open = document.body.classList.toggle('navopen'); $('burger').setAttribute('aria-expanded', open); };
+$('scrim').onclick = () => { document.body.classList.remove('navopen'); $('burger').setAttribute('aria-expanded','false'); };
+$('navTrust').textContent = D.flags.length || '';
+(function(){ let saved={}; try{ saved=JSON.parse(localStorage.getItem('actions')||'{}') }catch(e){}
+  const open = D.actions.filter(a => !saved[a.id] || !['done','no'].includes(saved[a.id].status)).length; $('navActions').textContent = open || ''; })();
 
 /* ---------- a small SVG chart (line or stacked bars) with hover ---------- */
 function chart(el, o){
