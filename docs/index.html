@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strep A Clinic Read-out</title>
+<style>
+:root{
+  --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --line:#e1e0d9;
+  --lab:#eb6834; --poct:#2a78d6; --third:#1baf7a;
+  --warn:#fab219; --serious:#ec835a; --note-bg:#fff7e2; --note-line:#f0d58a; --accent:#184f95;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --page:#0d0d0d; --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --grid:#2c2c2a; --axis:#383835; --line:#2c2c2a;
+    --lab:#d95926; --poct:#3987e5; --third:#199e70; --note-bg:#2b2616; --note-line:#5c4d1c; --accent:#86b6ef; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 64px}
+header{padding:20px 0 8px}
+h1{font-size:1.5rem;margin:0}
+.sub{color:var(--ink2);margin:.2rem 0 0}
+.synthetic{display:inline-block;margin-top:10px;padding:4px 10px;border:1px solid var(--note-line);background:var(--note-bg);border-radius:6px;font-size:.85rem}
+nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:16px 0}
+nav button{font:inherit;background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;color:var(--ink2);cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--poct);font-weight:600}
+section[hidden]{display:none}
+h2{font-size:1.15rem;margin:28px 0 6px}
+h3{font-size:1rem;margin:0 0 2px}
+p{margin:.5rem 0}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:8px 0 16px}
+label{font-size:.85rem;color:var(--ink2);display:block}
+select,button.btn{font:inherit;padding:8px 10px;border:1px solid var(--axis);border-radius:6px;background:var(--surface);color:var(--ink);min-height:40px}
+button.btn{cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.tile,.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tile .k{font-size:.85rem;color:var(--ink2)}
+.tile .v{font-size:1.9rem;font-weight:650;line-height:1.2}
+.tile .d{font-size:.85rem;color:var(--ink2)}
+.card{margin:12px 0}
+.card .cap{color:var(--ink2);font-size:.9rem;margin:0 0 8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.grid2 .card{margin:0;min-width:0}
+.grid2 .chart svg{min-width:0}
+.readout{border-left:4px solid var(--poct)}
+.readout ul{margin:.4rem 0;padding-left:1.2rem}
+.readout li{margin:.35rem 0}
+.small{font-size:.85rem;color:var(--ink2)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--ink2);margin:0 0 4px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chart{position:relative;overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:520px;height:auto}
+.chart text{font:12px system-ui,sans-serif;fill:var(--muted)}
+.chart text.lab{fill:var(--ink2)}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;font-size:.85rem;box-shadow:0 4px 14px rgba(0,0,0,.12);min-width:150px;z-index:5;display:none}
+.tip b{display:block;margin-bottom:2px}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--ink2);font-size:.85rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink2);font-weight:600}
+.tscroll{overflow-x:auto}
+.flag{display:grid;gap:4px}
+.flag .tag{display:inline-block;font-size:.8rem;padding:2px 8px;border-radius:999px;border:1px solid var(--note-line);background:var(--note-bg);margin-right:6px}
+.flag .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:.9rem}
+.flag input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--axis);border-radius:6px;background:var(--surface);color:var(--ink);width:180px}
+.flag.done{opacity:.6}
+.wont{border-left:4px solid var(--warn)}
+.signoff{display:none}
+a{color:var(--accent)}
+@media print{
+  nav,.filters,.noprint,details,.synthetic{display:none!important}
+  body{background:#fff;font-size:12pt}
+  section{display:none!important}
+  section#tab-overview{display:block!important}
+  .card,.tile{break-inside:avoid;border-color:#bbb}
+  .signoff{display:block;margin-top:24px;border-top:1px solid #999;padding-top:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Strep A Clinic Read-out</h1>
+  <p class="sub">Testing, positivity and time to treatment, community by community, with the checks a person should make before acting on it.</p>
+  <div class="synthetic">Synthetic data only. Every record is made up by a script. No real people, clinics or communities.</div>
+</header>
+
+<nav role="tablist">
+  <button role="tab" data-tab="overview" aria-selected="true">1. What is happening</button>
+  <button role="tab" data-tab="difference" aria-selected="false">2. Did it make a difference</button>
+  <button role="tab" data-tab="trust" aria-selected="false">3. Check before you trust</button>
+  <button role="tab" data-tab="team" aria-selected="false">4. For the clinic team</button>
+  <button role="tab" data-tab="about" aria-selected="false">About and limits</button>
+</nav>
+
+<!-- ================= BRONZE ================= -->
+<section id="tab-overview">
+  <div class="filters">
+    <div><label for="fRegion">Region</label><select id="fRegion"></select></div>
+    <div><label for="fComm">Community</label><select id="fComm"></select></div>
+    <div><label for="fGrain">Show by</label><select id="fGrain"><option value="month">Month</option><option value="quarter">Quarter</option></select></div>
+    <div class="noprint"><button class="btn" id="btnPrint">Print this read-out</button></div>
+  </div>
+
+  <div class="card readout" id="readout"></div>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="card">
+    <h3>Strep A tests done</h3>
+    <p class="cap">How many tests, and whether the result came from the clinic's own analyser or was sent away to the lab.</p>
+    <div class="legend"><span><i class="sw" style="background:var(--lab)"></i>Sent to lab (culture)</span><span><i class="sw" style="background:var(--poct)"></i>Point-of-care analyser</span></div>
+    <div class="chart" id="cTests"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Positivity</h3>
+      <p class="cap">Out of every 100 tests with a result, how many found Strep A. Periods with fewer than 10 tests are left blank: too few to read.</p>
+      <div class="chart" id="cPos"></div>
+    </div>
+    <div class="card">
+      <h3>Days from visit to treatment</h3>
+      <p class="cap">Average wait for people who tested positive and were treated. Zero means treated at the same visit.</p>
+      <div class="chart" id="cDays"></div>
+    </div>
+  </div>
+  <details><summary>Show these numbers as a table</summary><div class="tscroll" id="tOverview"></div></details>
+
+  <div class="signoff">
+    <p>Checked against clinic knowledge by: ______________________ &nbsp; Role: ______________ &nbsp; Date: __________</p>
+    <p class="small">Written by fixed counting rules from synthetic data. Not for clinical use. This community's data belongs to the community; share only with its agreement.</p>
+  </div>
+</section>
+
+<!-- ================= SILVER ================= -->
+<section id="tab-difference" hidden>
+  <h2>Did point-of-care testing change how fast people were treated?</h2>
+  <p>The analysers were rolled out community by community from July 2023. That gives two fair comparisons: communities with an analyser against communities <em>still waiting for one</em> in the same months, and each community against <em>itself</em> before the analyser arrived.</p>
+  <div class="tiles" id="tilesDiff"></div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card">
+      <h3>Same months, with and without an analyser</h3>
+      <p class="cap">Average days to treatment for Strep A positive tests, by half-year.</p>
+      <div class="legend"><span><i class="sw" style="background:var(--lab)"></i>Communities still sending swabs to the lab</span><span><i class="sw" style="background:var(--poct)"></i>Communities with an analyser</span></div>
+      <div class="chart" id="cConc"></div>
+    </div>
+    <div class="card">
+      <h3>Each community against itself</h3>
+      <p class="cap">Average days to treatment, lined up so month 0 is the month each community's analyser started.</p>
+      <div class="chart" id="cEvent"></div>
+    </div>
+  </div>
+  <details><summary>Show these numbers as a table</summary><div class="tscroll" id="tConc"></div></details>
+
+  <h2>Through to ARF: what the data can and cannot show</h2>
+  <div class="card wont" id="arfSay"></div>
+  <div class="grid2">
+    <div class="card">
+      <h3>ARF on the register, by when the analyser arrived</h3>
+      <p class="cap">ARF episodes per 10,000 people served, per year. Communities are grouped only by rollout timing.</p>
+      <div class="legend" id="lgArf"></div>
+      <div class="chart" id="cArf"></div>
+    </div>
+    <div class="card">
+      <h3>ARF within 2 to 6 weeks of a positive test</h3>
+      <p class="cap">Only 49 register episodes link back to a program visit. These counts are too small to compare.</p>
+      <div class="tscroll" id="tArfLink"></div>
+    </div>
+  </div>
+
+  <h2>The modelled programs, region by region</h2>
+  <p class="small">Pick a region to see its ARF notifications since 2010 alongside any program modelled there. Regions are shown one at a time, never ranked against each other.</p>
+  <div class="filters"><div><label for="fReg2">Region</label><select id="fReg2"></select></div></div>
+  <div class="card">
+    <h3 id="regTitle"></h3>
+    <p class="cap">ARF episodes among Aboriginal and Torres Strait Islander people per 100,000, per year. Dashed lines mark when a program started.</p>
+    <div class="chart" id="cReg"></div>
+    <div id="regNotes"></div>
+  </div>
+</section>
+
+<!-- ================= TRUST ================= -->
+<section id="tab-trust" hidden>
+  <h2>Things for a person to check</h2>
+  <p>These are questions, not findings. Each one names who is best placed to answer it. Listed alphabetically by community; nothing here is a score or a ranking. Ticking "checked" is saved on this device only.</p>
+  <div id="flags"></div>
+  <h2>How far to trust the dataset as a whole</h2>
+  <div class="card"><div class="tscroll" id="tChecks"></div></div>
+</section>
+
+<!-- ================= GOLD: CLINIC TEAM ================= -->
+<section id="tab-team" hidden>
+<style>
+.bar{height:22px;border-radius:999px;background:var(--grid);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--poct);border-radius:999px}
+.big{font-size:1.6rem;font-weight:650}
+.goalrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.goalrow input{font:inherit;width:80px;padding:8px;border:1px solid var(--axis);border-radius:6px;background:var(--surface);color:var(--ink)}
+.cond label{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:1rem;padding:8px 0;border-bottom:1px solid var(--line)}
+.cond input{width:20px;height:20px;margin-top:3px;flex:none}
+.heads{border-left:4px solid var(--warn)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;padding:10px 0 10px 44px;position:relative;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;background:var(--poct);color:#fff;display:grid;place-items:center;font-weight:600}
+.storycard{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.storycard a{display:inline-block;padding:12px 18px;border-radius:999px;background:var(--poct);color:#fff;text-decoration:none;font-weight:600}
+textarea{font:inherit;width:100%;min-height:60px;padding:8px;border:1px solid var(--axis);border-radius:6px;background:var(--surface);color:var(--ink)}
+</style>
+  <h2>For the clinic team</h2>
+  <p>A page to come back to each week: what is likely to be coming, what is broken in the community that needs help, how the week's swabbing is going, and a quick refresher on the swab and the analyser.</p>
+  <div class="filters"><div><label for="fTeam">Your community</label><select id="fTeam"></select></div></div>
+
+  <div class="card storycard">
+    <div style="flex:1;min-width:220px"><h3>Story time for kids</h3><p class="cap" style="margin:0">A short picture story and a germ-popping game to make the swab less scary. Kids can watch and play while they wait for the result.</p></div>
+    <a href="story.html" target="_blank" rel="noopener">Open the story</a>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>What is likely coming</h3>
+      <p class="cap">How busy this clinic's Strep A testing usually is in each month of the year, from its own last three years. The next three months are in blue.</p>
+      <div class="chart" id="cSeason"></div>
+      <div id="outlook"></div>
+    </div>
+    <div class="card">
+      <h3>This week's swabs</h3>
+      <p class="cap" id="weekCap"></p>
+      <div class="big" id="weekBig"></div>
+      <div class="bar"><i id="weekBar"></i></div>
+      <div class="goalrow"><label for="goal" style="color:var(--ink)">Our weekly goal</label><input id="goal" type="number" min="1" max="500"><span class="small" id="goalHint"></span></div>
+      <div class="chart" id="cWeeks" style="margin-top:8px"></div>
+      <p class="small" id="streak"></p>
+      <p class="small">The goal is this clinic's own, set by the team. Clinics are not compared with each other.</p>
+    </div>
+  </div>
+
+  <h2>What is broken and needs help</h2>
+  <p>Skin sores and sore throats follow when washing is hard. The people who live and work here know first. Tick what is true this week; it is saved on this device and shown as a heads-up for the team.</p>
+  <div class="grid2">
+    <div class="card cond" id="cond"></div>
+    <div class="card heads" id="heads"></div>
+  </div>
+
+  <h2>Swab and analyser refresher</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Taking a good swab</h3>
+      <ol class="steps">
+        <li><b>Say hello first.</b> Explain what the swab is for and that the result comes back while they wait. Ask before you touch. Offer the kids' story.</li>
+        <li><b>Swab before cleaning.</b> Do not clean the sore before swabbing.</li>
+        <li><b>Pick a moist sore.</b> A dry, crusted sore gives a poor sample.</li>
+        <li><b>Get enough on the swab.</b> Too little sample means a failed run and a second swab.</li>
+        <li><b>Run it straight away.</b> Test within 2 hours. Keep swabs and tubes at the right temperature.</li>
+        <li><b>Trained staff only.</b> If you have not done the analyser training, ask someone who has.</li>
+        <li><b>Strep A found?</b> Offer treatment at the same visit, before the person leaves.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>What the analyser says, and what to do</h3>
+      <div class="tscroll"><table>
+        <thead><tr><th>On screen</th><th style="text-align:left">Do this</th></tr></thead>
+        <tbody>
+          <tr><td>Strep A detected</td><td style="text-align:left">Strep A found. Talk about treatment now.</td></tr>
+          <tr><td>Strep A not detected</td><td style="text-align:left">No Strep A found. Record it.</td></tr>
+          <tr><td>Invalid or Indeterminate</td><td style="text-align:left">Repeat the test with a new tube.</td></tr>
+          <tr><td>Aborted</td><td style="text-align:left">The run stopped. Check the tube and the analyser, then repeat.</td></tr>
+          <tr><td>Repeat fails too</td><td style="text-align:left">Send a swab to the lab for culture.</td></tr>
+        </tbody></table></div>
+      <h3 style="margin-top:14px">How this clinic is going</h3>
+      <div id="clinicFeedback"></div>
+      <p class="small">Steps come from the protocol items recorded in the dataset. Before real use, replace with the trial's own procedure and the analyser maker's guide.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section id="tab-about" hidden>
+  <h2>What this is</h2>
+  <div class="card">
+    <p><b>Strep A Clinic Read-out</b> turns a point-of-care testing program's records into a one-page, plain-English read-out for each community, shows whether faster results led to faster treatment, and lists the data questions a person should settle before anyone acts.</p>
+    <p><b>Who it is for.</b> Clinic managers and program coordinators in Aboriginal Community Controlled Health Organisations. They would use it at a monthly meeting to see testing volume, positivity and treatment delay for their own community, and to follow up the checks.</p>
+    <p><b>Where a person says yes.</b> Nothing here acts on its own. The read-out is written by fixed counting rules (no AI model writes or interprets it). A clinic manager checks it against what they know and signs the printed sheet before it is shared. Every flag on the third tab is a question addressed to a named role, and stays open until that person ticks it off.</p>
+    <p><b>Whose data.</b> Designed as if each community owns its data: one community is viewed at a time, communities are never scored or ranked against each other, small numbers are left blank rather than charted, and the printed sheet says to share only with the community's agreement. In real use, the community-controlled service would decide who can see which view.</p>
+  </div>
+  <h2>How the data was used</h2>
+  <div class="card">
+    <p><b>Trusted.</b> Visit, test and treatment tables (they join cleanly: one test and one treatment row per eligible visit, and days to treatment matches the dates). The analyser's own runs, which agree with the test form on every result.</p>
+    <p><b>Thrown out or set aside.</b> 39 repeated analyser messages in the HL7 file (same message ID sent twice) are counted once. The last month (December 2025) stops mid-month so it is excluded from comparisons. Tests that never gave a valid result are left out of positivity. Periods with fewer than 10 tests are not charted.</p>
+    <p><b>Not claimed.</b> That point-of-care testing reduced ARF: episodes are rare, follow infection by weeks and the rollout is recent, so the register cannot show it yet. That any community is doing better or worse than another. That differences in ARF between treatment-timing groups mean anything (49 linked episodes). Anything about real places: every rate and effect in this dataset is invented.</p>
+  </div>
+  <p class="small">Data: Hack for Hearts synthetic dataset, Interfuze (CC BY-NC 4.0). Rebuild the numbers with <code>node scripts/build.mjs</code>.</p>
+</section>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+const D = window.DATA;
+const $ = id => document.getElementById(id);
+const K = Object.fromEntries(D.cellKeys.map((k,i)=>[k,i]));
+const NK = D.cellKeys.length;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = (x,d=0) => x==null||isNaN(x) ? 'n/a' : x.toLocaleString('en-AU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct = (a,b,d=0) => b ? fmt(100*a/b,d)+'%' : 'n/a';
+const monLabel = m => new Date(m+'-01T00:00:00Z').toLocaleDateString('en-AU',{month:'short',year:'numeric',timeZone:'UTC'});
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x===b));
+  ['overview','difference','trust','team','about'].forEach(t => $('tab-'+t).hidden = t!==b.dataset.tab);
+});
+
+/* ---------- a small SVG chart (line or stacked bars) with hover ---------- */
+function chart(el, o){
+  const half = !!el.closest('.grid2');
+  const W=half?470:720,H=half?250:270,L=44,R=o.rightPad||16,T=14,B=38, pw=W-L-R, ph=H-T-B, n=o.labels.length;
+  if(half && !o.maxTicks) o.maxTicks = 6;
+  let max = o.yMax || 0;
+  if(!o.yMax){
+    if(o.type==='stack') for(let i=0;i<n;i++) max=Math.max(max,o.series.reduce((s,q)=>s+(q.values[i]||0),0));
+    else o.series.forEach(s=>s.values.forEach(v=>{if(v!=null)max=Math.max(max,v)}));
+    const step = Math.pow(10,Math.floor(Math.log10(max||1))); const m = max/step;
+    max = (m<=1?1:m<=2?2:m<=4?4:m<=6?6:m<=8?8:10)*step;
+    if(o.yMin && max<o.yMin) max=o.yMin;
+  }
+  const band = pw/n, x = i => L+band*(i+.5), y = v => T+ph-(v/max)*ph;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||'')}">`;
+  for(let g=0;g<=4;g++){ const v=max*g/4, yy=y(v);
+    s+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="${g?css('--grid'):css('--axis')}" stroke-width="1"/>`;
+    s+=`<text x="${L-6}" y="${yy+4}" text-anchor="end">${o.yFmt?o.yFmt(v):fmt(v,v%1?1:0)}</text>`; }
+  const every = Math.ceil(n/(o.maxTicks||9));
+  o.labels.forEach((lb,i)=>{ if(i%every===0) s+=`<text x="${x(i)}" y="${H-B+16}" text-anchor="middle">${esc(lb)}</text>`; });
+  if(o.xTitle) s+=`<text x="${L+pw/2}" y="${H-4}" text-anchor="middle">${esc(o.xTitle)}</text>`;
+  (o.markers||[]).forEach(m=>{ const xx=L+band*m.at;
+    s+=`<line x1="${xx}" x2="${xx}" y1="${T}" y2="${T+ph}" stroke="${css('--ink2')}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+    s+=`<text class="lab" x="${xx+(m.left?-5:5)}" y="${T+11+(m.row||0)*14}" text-anchor="${m.left?'end':'start'}">${esc(m.label)}</text>`; });
+  if(o.type==='stack'){
+    const bw=Math.max(3,Math.min(26,band-2));
+    for(let i=0;i<n;i++){ let acc=0; o.series.forEach(q=>{ const v=q.values[i]||0; if(!v) return;
+      const y1=y(acc+v), h=y(acc)-y1; acc+=v;
+      s+=`<rect x="${x(i)-bw/2}" y="${y1+(h>3?1:0)}" width="${bw}" height="${Math.max(1,h-(h>3?1:0))}" rx="2" fill="${css(q.color)}"/>`; }); }
+  } else {
+    o.series.forEach(q=>{ let d='',pen=false;
+      q.values.forEach((v,i)=>{ if(v==null){pen=false;return;} d+=(pen?'L':'M')+x(i)+' '+y(v)+' '; pen=true; });
+      s+=`<path d="${d}" fill="none" stroke="${css(q.color)}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      q.values.forEach((v,i)=>{ if(v!=null && (n<=14 || q.values[i-1]==null && q.values[i+1]==null)) s+=`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${css(q.color)}" stroke="${css('--surface')}" stroke-width="2"/>`; });
+      if(q.endLabel){ let li=q.values.length-1; while(li>=0&&q.values[li]==null) li--; if(li>=0) s+=`<text class="lab" x="${x(li)+8}" y="${y(q.values[li])+4}">${esc(q.endLabel)}</text>`; }
+    });
+  }
+  s+=`<line id="xh" x1="0" x2="0" y1="${T}" y2="${T+ph}" stroke="${css('--axis')}" stroke-width="1" visibility="hidden"/>`;
+  s+=`<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/></svg><div class="tip"></div>`;
+  el.innerHTML = s;
+  const svg=el.querySelector('svg'), tip=el.querySelector('.tip'), xh=svg.querySelector('#xh');
+  const move = ev => {
+    const r=svg.getBoundingClientRect(); const px=(ev.clientX-r.left)/r.width*W;
+    const i=Math.max(0,Math.min(n-1,Math.floor((px-L)/band)));
+    xh.setAttribute('x1',x(i)); xh.setAttribute('x2',x(i)); xh.setAttribute('visibility','visible');
+    tip.innerHTML = `<b>${esc(o.tipTitle?o.tipTitle(i):o.labels[i])}</b>`+o.tip(i);
+    tip.style.display='block';
+    const left = (x(i)/W)*r.width + el.scrollLeft*0; const tw=tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(r.width-tw, left + (left>r.width/2 ? -tw-12 : 12)))+'px'; tip.style.top='8px';
+  };
+  svg.addEventListener('pointermove',move); svg.addEventListener('pointerdown',move);
+  svg.addEventListener('pointerleave',()=>{tip.style.display='none'; xh.setAttribute('visibility','hidden');});
+}
+const tipRow = (color,name,val) => `<div>${color?`<i class="sw" style="background:var(${color})"></i>`:''}${esc(name)}: <b style="display:inline">${val}</b></div>`;
+function table(el, head, rows){
+  el.innerHTML = `<table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------- Bronze: filters and aggregation ---------- */
+const fRegion=$('fRegion'), fComm=$('fComm'), fGrain=$('fGrain');
+fRegion.innerHTML = '<option value="all">All program regions</option>'+D.regions.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('');
+function fillComms(){
+  const list = D.communities.filter(c => fRegion.value==='all' || c.region===fRegion.value);
+  fComm.innerHTML = '<option value="all">All communities in this selection</option>'+list.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+}
+const zero = () => new Array(NK+16).fill(0);
+const add = (a,b) => { for(let i=0;i<a.length;i++) a[i]+=b[i]; return a; };
+function selected(){ return D.communities.map((c,i)=>({c,i})).filter(({c}) => fComm.value!=='all' ? c.id===fComm.value : (fRegion.value==='all'||c.region===fRegion.value)); }
+function monthTotals(sel){ return D.months.map((_,mi)=>sel.reduce((acc,{i})=>add(acc,D.cells[i][mi]),zero())); }
+function stats(a){
+  const hist = a.slice(NK,NK+8).map((v,i)=>v+a[NK+8+i]);
+  const treated = hist.reduce((s,v)=>s+v,0), days = hist.reduce((s,v,i)=>s+v*i,0);
+  const tests=a[K.tl]+a[K.tp], pos=a[K.pl]+a[K.pp], valid=tests-a[K.nv];
+  return { visits:a[K.v], tests, lab:a[K.tl], poct:a[K.tp], pos, valid, positivity: valid?100*pos/valid:null,
+    treated, meanDays: treated?days/treated:null, sameDay: hist[0], untreated:a[K.ul]+a[K.up] };
+}
+function render(){
+  const sel = selected(), mt = monthTotals(sel);
+  const one = fComm.value!=='all' ? sel[0].c : null;
+  const name = one ? one.name : fRegion.value==='all' ? 'All program communities' : D.regions.find(r=>r.id===fRegion.value).name;
+  // periods
+  let periods;
+  if(fGrain.value==='month') periods = D.months.map((m,i)=>({label:monLabel(m).replace(' 20'," '"), title:monLabel(m)+(m===D.partialMonth?' (part month)':''), idx:[i]}));
+  else { periods=[]; for(let i=0;i<D.months.length;i+=3) periods.push({label:`Q${i%12/3+1} '${D.months[i].slice(2,4)}`, title:`${monLabel(D.months[i])} to ${monLabel(D.months[i+2])}`, idx:[i,i+1,i+2]}); }
+  const ps = periods.map(p=>stats(p.idx.reduce((acc,i)=>add(acc,mt[i]),zero())));
+  const labels = periods.map(p=>p.label);
+  const markers = [];
+  if(one && one.start){ const mi=D.months.indexOf(one.start.slice(0,7)); const at = fGrain.value==='month'? mi : mi/3; markers.push({at, label:'Analyser starts', left: at>periods.length*0.7}); }
+
+  chart($('cTests'),{type:'stack',labels,markers,aria:'Strep A tests per period by test type',
+    series:[{color:'--lab',values:ps.map(s=>s.lab)},{color:'--poct',values:ps.map(s=>s.poct)}],
+    tipTitle:i=>periods[i].title, tip:i=>tipRow('--poct','Analyser',fmt(ps[i].poct))+tipRow('--lab','Sent to lab',fmt(ps[i].lab))+tipRow('','Visits',fmt(ps[i].visits))});
+  chart($('cPos'),{type:'line',labels,markers,yMax:100,yFmt:v=>v+'%',aria:'Positivity per period',
+    series:[{color:'--third',values:ps.map(s=>s.valid>=10?s.positivity:null)}],
+    tipTitle:i=>periods[i].title, tip:i=> ps[i].valid>=10 ? tipRow('--third','Positive',pct(ps[i].pos,ps[i].valid))+tipRow('','Tests with a result',fmt(ps[i].valid)) : `<div>Only ${ps[i].valid} tests: too few to read</div>`});
+  chart($('cDays'),{type:'line',labels,markers,yMin:4,aria:'Average days to treatment per period',
+    series:[{color:'--poct',values:ps.map(s=>s.treated>=5?s.meanDays:null)}],
+    tipTitle:i=>periods[i].title, tip:i=> ps[i].treated>=5 ? tipRow('--poct','Average wait',fmt(ps[i].meanDays,1)+' days')+tipRow('','Treated same day',pct(ps[i].sameDay,ps[i].pos))+tipRow('','Positives treated',fmt(ps[i].treated)+' of '+fmt(ps[i].pos)) : '<div>Too few treated positives to read</div>'});
+  table($('tOverview'),['Period','Visits','Tests','On analyser','Positive','Positivity','Avg days to treatment','Treated same day','Positive, no treatment recorded'],
+    periods.map((p,i)=>[esc(p.title),fmt(ps[i].visits),fmt(ps[i].tests),fmt(ps[i].poct),fmt(ps[i].pos),ps[i].valid>=10?pct(ps[i].pos,ps[i].valid):'too few',ps[i].treated>=5?fmt(ps[i].meanDays,1):'too few',ps[i].pos>=5?pct(ps[i].sameDay,ps[i].pos):'too few',fmt(ps[i].untreated)]));
+
+  // read-out: last six full months against the same months a year earlier
+  const full = D.months.map((m,i)=>i).filter(i=>D.months[i]!==D.partialMonth);
+  const nowIdx = full.slice(-6), thenIdx = nowIdx.map(i=>i-12);
+  const sum = idx => stats(idx.reduce((acc,i)=>add(acc,mt[i]),zero()));
+  const now = sum(nowIdx), then = sum(thenIdx);
+  const span = `${monLabel(D.months[nowIdx[0]])} to ${monLabel(D.months[nowIdx.at(-1)])}`;
+  const li = [];
+  const dir = (a,b,tol) => Math.abs(a-b)<=tol ? 'about the same as' : a>b ? 'up from' : 'down from';
+  li.push(`<b>Testing.</b> ${fmt(now.tests)} Strep A tests were done, ${dir(now.tests,then.tests,Math.max(3,then.tests*0.1))} ${fmt(then.tests)} in the same months a year earlier. ${!now.tests?'':now.poct===now.tests?'All were run on the clinic analyser.':now.poct===0?'All were sent to the lab.':pct(now.poct,now.tests)+' were run on the clinic analyser; the rest went to the lab.'}`);
+  if(now.valid>=30 && then.valid>=30) li.push(`<b>Positivity.</b> About ${Math.round(now.positivity/10)} in every 10 tests found Strep A (${fmt(now.positivity)}%), ${dir(now.positivity,then.positivity,4)} ${fmt(then.positivity)}% a year earlier.${Math.abs(now.positivity-then.positivity)<=4?' No real change.':''}`);
+  else if(now.valid>=10) li.push(`<b>Positivity.</b> ${fmt(now.pos)} of ${fmt(now.valid)} tests found Strep A. There are too few tests here to say whether that is rising or falling.`);
+  else li.push(`<b>Positivity.</b> Too few tests in this period to report.`);
+  if(now.treated>=5){
+    let t = `<b>Time to treatment.</b> People who tested positive waited ${fmt(now.meanDays,1)} days on average for treatment, and ${pct(now.sameDay,now.pos)} were treated the same day.`;
+    if(then.treated>=5) t += ` A year earlier the wait was ${fmt(then.meanDays,1)} days and ${pct(then.sameDay,then.pos)} were treated the same day.`;
+    li.push(t);
+  } else li.push('<b>Time to treatment.</b> Too few treated positives in this period to report.');
+  if(now.untreated>0) li.push(`<b>To follow up.</b> ${fmt(now.untreated)} positive ${now.untreated===1?'result has':'results have'} no treatment on record. That may be a records gap or a person who was not found: worth a chart review.`);
+  const myFlags = D.flags.filter(f => sel.some(({c})=>c.name===f.community));
+  if(myFlags.length && one) myFlags.forEach(f => li.push(`<b>Check first (${esc(f.when)}).</b> ${esc(f.saw)} ${esc(f.ask)}`));
+  else if(myFlags.length) li.push(`<b>Before you rely on this.</b> ${myFlags.length} data questions are open for this selection on the "Check before you trust" tab.`);
+  if(one) li.push(one.start ? `The analyser started here in ${monLabel(one.start.slice(0,7))}.` : 'This community sends swabs to the lab; it does not have an analyser yet.');
+  $('readout').innerHTML = `<h3>${esc(name)}: read-out for ${span}</h3><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul><p class="small">Written by fixed counting rules, not by an AI model. For a clinic manager to check against what they know before sharing. ${D.partialMonth?monLabel(D.partialMonth)+' is left out because the data stops part-way through it.':''}</p>`;
+  $('tiles').innerHTML = [
+    ['Tests done', fmt(now.tests), `${fmt(then.tests)} a year earlier`],
+    ['Positivity', now.valid>=10?fmt(now.positivity)+'%':'too few', then.valid>=10?`${fmt(then.positivity)}% a year earlier`:''],
+    ['Average days to treatment', now.treated>=5?fmt(now.meanDays,1):'too few', then.treated>=5?`${fmt(then.meanDays,1)} a year earlier`:''],
+    ['Positives treated same day', now.pos>=5?pct(now.sameDay,now.pos):'too few', then.pos>=5?`${pct(then.sameDay,then.pos)} a year earlier`:''],
+  ].map(t=>`<div class="tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="d">${t[2]}</div></div>`).join('');
+}
+fRegion.onchange = () => { fillComms(); render(); };
+fComm.onchange = () => { fGrain.value = fComm.value==='all' ? 'month' : 'quarter'; render(); };
+fGrain.onchange = render;
+$('btnPrint').onclick = () => window.print();
+fillComms(); render();
+
+/* ---------- Silver ---------- */
+(function(){
+  const c = D.concurrent, avg = o => o&&o.treated ? o.days/o.treated : null;
+  const tot = k => c.reduce((a,h)=>{ if(h[k]) for(const f of ['n','treated','sameDay','days']) a[f]+=h[k][f]; return a; },{n:0,treated:0,sameDay:0,days:0});
+  // like-for-like: only half-years where both groups exist
+  const both = c.filter(h=>h.lab&&h.poct);
+  const L = both.reduce((a,h)=>{for(const f in a)a[f]+=h.lab[f];return a;},{n:0,treated:0,sameDay:0,days:0});
+  const P = both.reduce((a,h)=>{for(const f in a)a[f]+=h.poct[f];return a;},{n:0,treated:0,sameDay:0,days:0});
+  $('tilesDiff').innerHTML = [
+    ['Average days to treatment', `${fmt(P.days/P.treated,1)} <span class="small">vs ${fmt(L.days/L.treated,1)}</span>`, 'with an analyser vs still on lab culture, same months'],
+    ['Treated the same day', `${pct(P.sameDay,P.n)} <span class="small">vs ${pct(L.sameDay,L.n)}</span>`, 'of people who tested positive'],
+    ['No treatment on record', `${pct(P.n-P.treated,P.n)} <span class="small">vs ${pct(L.n-L.treated,L.n)}</span>`, 'of people who tested positive'],
+    ['Result back in', `<1 hr <span class="small">vs 2 to 5 days</span>`, 'analyser vs lab culture turnaround'],
+  ].map(t=>`<div class="tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="d">${t[2]}</div></div>`).join('');
+  chart($('cConc'),{type:'line',labels:c.map(h=>h.half.replace('20',"'")),yMax:4,rightPad:16,aria:'Days to treatment with and without analyser by half-year',
+    series:[{color:'--lab',values:c.map(h=>avg(h.lab))},{color:'--poct',values:c.map(h=>avg(h.poct))}],
+    tipTitle:i=>c[i].half, tip:i=>['poct','lab'].map(k=>c[i][k]?tipRow(k==='poct'?'--poct':'--lab',k==='poct'?'Analyser':'Lab culture',fmt(avg(c[i][k]),1)+' days ('+fmt(c[i][k].n)+' positives)'):'').join('')});
+  const e = D.eventStudy;
+  chart($('cEvent'),{type:'line',labels:e.map(x=>String(x.k)),yMax:4,maxTicks:12,xTitle:'Months before and after the analyser started',aria:'Days to treatment relative to analyser start',
+    markers:[{at:e.findIndex(x=>x.k===0),label:'Analyser starts'}],
+    series:[{color:'--poct',values:e.map(x=>x.treated?x.days/x.treated:null)}],
+    tipTitle:i=> e[i].k===0?'Start month':Math.abs(e[i].k)+(Math.abs(e[i].k)===1?' month ':' months ')+(e[i].k<0?'before':'after'),
+    tip:i=>tipRow('--poct','Average wait',fmt(e[i].days/e[i].treated,1)+' days')+tipRow('','Treated same day',pct(e[i].sameDay,e[i].n))+tipRow('','Positives',fmt(e[i].n))});
+  table($('tConc'),['Half-year','Lab: positives','Lab: avg days','Lab: same day','Lab: no treatment','Analyser: positives','Analyser: avg days','Analyser: same day','Analyser: no treatment'],
+    c.map(h=>[h.half,...['lab','poct'].flatMap(k=>h[k]?[fmt(h[k].n),fmt(avg(h[k]),1),pct(h[k].sameDay,h[k].n),pct(h[k].n-h[k].treated,h[k].n)]:['none','','',''])]));
+
+  const bt = D.arfLinkByType, lab=bt['Laboratory culture'], po=bt['PoCT'];
+  $('arfSay').innerHTML = `<h3>We do not claim an effect on ARF</h3>
+    <p>Faster treatment is clear in this data. A change in ARF is not, and the honest answer is "cannot tell yet":</p>
+    <ul><li>ARF is rare. Of ${fmt(D.checks.arfTotal2325)} register episodes in 2023 to 2025, only ${D.checks.arfLinked} follow a visit recorded by the program.</li>
+    <li>After a positive test, ARF followed ${po.arf} of ${fmt(po.n)} analyser-tested visits and ${lab.arf} of ${fmt(lab.n)} lab-tested visits. Both are about 1 in 100, and the gap is well within chance.</li>
+    <li>Yearly ARF rates in communities that got an analyser move within their usual year-to-year range, and so do those still waiting.</li>
+    <li>What would settle it: more years of follow-up, and the communities themselves agreeing on what to measure.</li></ul>`;
+  const colors = ['--poct','--third','--lab'];
+  $('lgArf').innerHTML = D.arfByGroup.map((g,i)=>`<span><i class="sw" style="background:var(${colors[i]})"></i>${esc(g.name)} (${g.communities} communities)</span>`).join('');
+  const rate = (g,i) => 10000*g.counts[i]/g.pop;
+  chart($('cArf'),{type:'line',labels:D.arfYears,maxTicks:10,aria:'ARF rate by rollout group',markers:[{at:D.arfYears.indexOf('2023')+0.5,label:'Rollout begins',left:true}],
+    series:D.arfByGroup.map((g,i)=>({color:colors[i],values:g.counts.map((_,j)=>rate(g,j))})),
+    tip:i=>D.arfByGroup.map((g,gi)=>tipRow(colors[gi],g.name.replace(/ \(.*/,''),fmt(rate(g,i),1)+' per 10,000 ('+g.counts[i]+')')).join('')});
+  table($('tArfLink'),['After a positive test','Visits','ARF followed'],D.arfLinkRows.map(r=>[esc(r.band),fmt(r.n),`${r.arf} (${r.arf<20?'too few to compare':pct(r.arf,r.n,1)})`]));
+
+  const f2=$('fReg2');
+  f2.innerHTML = D.regionArf.map(r=>`<option value="${r.id}">${esc(r.name)}${r.programs.length?' (has a modelled program)':''}</option>`).join('');
+  f2.value = (D.regionArf.find(r=>r.programs.some(p=>p.aims==='incidence'))||D.regionArf[0]).id;
+  function drawReg(){
+    const r = D.regionArf.find(x=>x.id===f2.value);
+    $('regTitle').textContent = r.name;
+    const vals = r.counts.map(c=>100000*c/r.pop);
+    chart($('cReg'),{type:'line',labels:D.regYears,maxTicks:16,aria:'ARF rate for '+r.name,
+      markers:r.programs.map((p,i)=>{ const at=D.regYears.indexOf(p.start.slice(0,4))+(+p.start.slice(5,7)-1)/12+0.5; return {at,label:p.name,row:i,left:at>10}; }),
+      series:[{color:'--third',values:vals}],
+      tip:i=>tipRow('--third','Rate',fmt(vals[i])+' per 100,000')+tipRow('','Episodes',fmt(r.counts[i]))});
+    const notes=[];
+    r.programs.forEach(p=>{
+      const y0=+p.start.slice(0,4), i0=D.regYears.indexOf(String(y0));
+      const before=r.counts.slice(Math.max(0,i0-3),i0), after=r.counts.slice(i0+1,i0+4);
+      const m=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+      if(p.type==='Reporting') notes.push(`<b>${esc(p.name)}, ${y0}.</b> Notifications averaged ${fmt(m(before))} a year before and ${fmt(m(after))} after. This is a change in what gets <em>counted</em>, not in how many people got sick. Do not read the jump as an outbreak, and do not compare years across it.`);
+      else if(p.aims==='incidence') notes.push(`<b>${esc(p.name)}, from ${y0}${p.end?' to '+p.end.slice(0,4):''}.</b> ARF episodes averaged ${fmt(m(before))} a year in the three years before and ${fmt(m(after))} in the three years after it started. One region before and after is a weak comparison: other things changed in those years too.`);
+      else notes.push(`<b>${esc(p.name)}, from ${y0}.</b> This program aims at ${esc(p.aims)} with regular injections, not at new ARF cases, so this chart is the wrong place to look for its effect.`);
+    });
+    if(r.firstYearWithCases && r.firstYearWithCases>'2010') notes.push(`<b>Blank is not zero.</b> This region has no episodes on the register before ${r.firstYearWithCases}. That most likely means nothing was being recorded yet, not that there was no ARF.`);
+    if(!notes.length) notes.push('No modelled program in this region.');
+    $('regNotes').innerHTML = notes.map(n=>`<p class="small">${n}</p>`).join('');
+  }
+  f2.onchange=drawReg; drawReg();
+})();
+
+/* ---------- Gold: clinic team ---------- */
+(function(){
+  const store = { get(k,d){ try{const v=localStorage.getItem(k); return v==null?d:JSON.parse(v)}catch(e){return d} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v))}catch(e){} } };
+  const fT=$('fTeam'), MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  fT.innerHTML = D.communities.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join('');
+  fT.value = store.get('teamCommunity', String(D.communities.findIndex(c=>c.name==='Boab Hill')));
+  if(!D.extra[fT.value]) fT.value='0';
+  const CONDS = [
+    ['laundry','The laundry or washing machines are not working','Tell the housing or environmental health team today. When clothes and bedding cannot be washed, skin sores usually follow. Plan extra skin checks.'],
+    ['water','Water or hot water problems (taps, showers, tanks)','Report it to the housing or essential services team. Plan extra skin checks until it is fixed.'],
+    ['crowd','Lots of people staying together (heavy rain, flooding, funerals, visitors)','Strep A spreads faster in crowded houses. Have extra swabs and tubes ready, and think about an outreach visit.'],
+    ['school','School or holiday program reports sores or sore throats','Offer a swab day at the school with the kids\' story. Ask families first.'],
+    ['staff','The clinic is short-staffed','Fewer swabs this week may mean fewer staff, not less Strep A. Note it so the numbers are read fairly.'],
+    ['stock','Low on swabs or analyser tubes','Order now. Without tubes, swabs go to the lab and results take days.'],
+  ];
+  const fmtDay = iso => new Date(iso+'T00:00:00Z').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+  function draw(){
+    const i=+fT.value, c=D.communities[i], x=D.extra[i]; store.set('teamCommunity',fT.value);
+    // --- seasonal outlook
+    const nextStart = (+D.dataThrough.slice(5,7)) % 12; const next=[0,1,2].map(k=>(nextStart+k)%12);
+    const avgAll = x.season.reduce((s,m)=>s+m[0],0)/12;
+    chart($('cSeason'),{type:'stack',labels:MN,maxTicks:12,aria:'Usual tests by month of year',
+      series:[{color:'--axis',values:x.season.map((m,k)=>next.includes(k)?0:m[0])},{color:'--poct',values:x.season.map((m,k)=>next.includes(k)?m[0]:0)}],
+      tip:k=>tipRow('','Usual tests',fmt(x.season[k][0]))+tipRow('','Past years ranged',x.season[k][1]+' to '+x.season[k][2])+tipRow('','Usually positive','about '+fmt(x.season[k][3]))});
+    const exp = next.reduce((s,k)=>s+x.season[k][0],0), lo=next.reduce((s,k)=>s+x.season[k][1],0), hi=next.reduce((s,k)=>s+x.season[k][2],0), pos=next.reduce((s,k)=>s+x.season[k][3],0);
+    const ratio = exp/3/avgAll;
+    const tone = avgAll<3 ? 'Numbers here are small, so the pattern is only a rough guide.' : ratio>=1.25 ? 'This is usually the <b>busy time of year</b> here.' : ratio<=0.75 ? 'This is usually a <b>quieter time of year</b> here.' : 'This is usually an <b>average time of year</b> here.';
+    $('outlook').innerHTML = `<p><b>${MN[next[0]]} to ${MN[next[2]]}:</b> ${tone} Expect about <b>${fmt(exp)}</b> tests (past years: ${lo} to ${hi}), with around ${fmt(pos)} finding Strep A.</p>
+      <p><b>Get ready:</b> have at least ${fmt(Math.ceil(hi*1.1))} tubes on hand (the highest past year plus spare for repeats)${ratio>=1.25?', and book staff refresher training before the rush':''}.</p>
+      <p class="small">This is a seasonal pattern from this clinic's own records, not a weather forecast. The dataset has no weather, laundry or housing information. That is what the "what is broken" list below is for.</p>`;
+    // --- weekly goal
+    const wk=x.weeks, done=wk[wk.length-1], prev=wk.slice(0,-1).sort((a,b)=>a-b), typical=prev[Math.floor(prev.length/2)];
+    const goals=store.get('goals',{}); const goal = goals[c.id] || Math.max(1,Math.ceil(typical*1.2));
+    $('goal').value=goal; $('goalHint').textContent=`A usual week here is about ${typical}.`;
+    const ws=D.weekStarts[D.weekStarts.length-1];
+    $('weekCap').textContent=`Week starting ${fmtDay(ws)} 2025: the latest full week in the data.`;
+    $('weekBig').innerHTML = `${done} of ${goal} swabs` + (done>=goal?' &#10004; Goal reached':'');
+    $('weekBar').style.width=Math.min(100,100*done/goal)+'%';
+    chart($('cWeeks'),{type:'stack',labels:D.weekStarts.map(d=>fmtDay(d).replace(/^\w+,? /,'')),maxTicks:6,aria:'Swabs per week, last 12 weeks',
+      series:[{color:'--axis',values:wk.map(v=>v>=goal?0:v)},{color:'--poct',values:wk.map(v=>v>=goal?v:0)}],
+      tipTitle:k=>'Week of '+fmtDay(D.weekStarts[k]), tip:k=>tipRow('','Swabs',fmt(wk[k]))+tipRow('','Goal',fmt(goal))+`<div>${wk[k]>=goal?'Goal reached':'Under goal'}</div>`});
+    const hit=wk.filter(v=>v>=goal).length; let run=0; for(let k=wk.length-1;k>=0&&wk[k]>=goal;k--) run++;
+    $('streak').innerHTML = `Blue weeks reached the goal: <b>${hit} of the last ${wk.length}</b>.` + (run>=2?` ${run} weeks in a row. Keep it going.`:'');
+    // --- what is broken
+    const all=store.get('conditions',{}), mine=all[c.id]||{};
+    $('cond').innerHTML = `<h3>This week in ${esc(c.name)}</h3>`+CONDS.map(([k,label])=>`<label><input type="checkbox" data-k="${k}" ${mine[k]?'checked':''}> ${esc(label)}</label>`).join('')+
+      `<p style="margin-top:10px"><label for="condNote">Anything else the team should know</label><textarea id="condNote">${esc(mine.note||'')}</textarea></p>`;
+    const on=CONDS.filter(([k])=>mine[k]);
+    $('heads').innerHTML = `<h3>&#9888; Heads-up for the team</h3>`+(on.length||mine.note ? '<ul style="padding-left:1.2rem;margin:.4rem 0">'+on.map(([k,label,tip])=>`<li style="margin:.4rem 0"><b>${esc(label)}.</b> ${esc(tip)}</li>`).join('')+(mine.note?`<li style="margin:.4rem 0"><b>Note.</b> ${esc(mine.note)}</li>`:'')+'</ul>'+(mine.when?`<p class="small">Last updated ${esc(mine.when)}. Reported by people here, not worked out from the data.</p>`:'') : '<p>Nothing reported. If something is broken, tick it on the left so the whole team sees it.</p>');
+    // --- swab feedback
+    const dv=Object.entries(x.dev).sort((a,b)=>b[1]-a[1]);
+    $('clinicFeedback').innerHTML = `<p>In the last 12 months: <b>${x.fail12} of ${x.runs12}</b> analyser runs gave no result and had to be repeated`+(x.runs12>=20?` (about ${Math.round(100*x.fail12/x.runs12)} in 100).`:'.')+`</p>`+
+      (dv.length?`<p>Most common slip: <b>${esc(dv[0][0].toLowerCase())}</b> (${dv[0][1]} of ${x.tests12} swabs). A two-minute reminder at the next team meeting would cover it.</p>`:'<p>No protocol slips recorded. Well done.</p>');
+  }
+  fT.onchange=draw;
+  $('goal').onchange=()=>{ const c=D.communities[+fT.value], g=store.get('goals',{}); const v=Math.max(1,Math.round(+$('goal').value||1)); g[c.id]=v; store.set('goals',g); draw(); };
+  $('cond').addEventListener('change',()=>{ const c=D.communities[+fT.value], all=store.get('conditions',{}); const m={note:$('condNote').value.trim(),when:new Date().toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})};
+    $('cond').querySelectorAll('input[type=checkbox]').forEach(b=>{ if(b.checked) m[b.dataset.k]=true; }); all[c.id]=m; store.set('conditions',all); draw(); });
+  draw();
+})();
+
+/* ---------- Trust ---------- */
+(function(){
+  const store = { get(k){ try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v))}catch(e){} } };
+  const saved = store.get('flagChecks');
+  const kinds = {quiet:'Gone quiet',analyser:'Analyser runs failing',records:'Records do not line up'};
+  $('flags').innerHTML = D.flags.map((f,i)=>{ const id=f.kind+'|'+f.community+'|'+f.when+'|'+i; const s=saved[id]||{};
+    return `<div class="card flag ${s.done?'done':''}" data-id="${esc(id)}">
+      <div><span class="tag">&#9888; ${kinds[f.kind]}</span><b>${esc(f.community)}</b> <span class="small">${esc(f.clinic)}, ${esc(f.region)} &middot; ${esc(f.when)}</span></div>
+      <div><b>What we saw.</b> ${esc(f.saw)}</div>
+      <div><b>Why it may be fine.</b> ${esc(f.mayBeFine)}</div>
+      <div><b>Who to ask.</b> ${esc(f.ask)}</div>
+      <div class="who"><label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" ${s.done?'checked':''}> Checked by a person</label><input type="text" placeholder="Name or role" value="${esc(s.who||'')}" aria-label="Checked by"></div>
+    </div>`; }).join('') || '<p>No open questions.</p>';
+  $('flags').addEventListener('input', ev => { const card=ev.target.closest('.flag'); if(!card) return;
+    const all=store.get('flagChecks'); all[card.dataset.id]={done:card.querySelector('input[type=checkbox]').checked, who:card.querySelector('input[type=text]').value};
+    store.set('flagChecks',all); card.classList.toggle('done',all[card.dataset.id].done); });
+  const c=D.checks, a=c.agree;
+  table($('tChecks'),['Check','What we found','What we did about it'],[
+    ['Analyser messages against the parsed runs', `${fmt(c.hl7Messages)} HL7 messages for ${fmt(c.runs)} runs: ${c.hl7Dupes} messages were sent twice with the same ID. None were unknown.`, 'Counted each message ID once. A live feed should do the same.'],
+    ['Analyser against the lab', `${fmt(c.paired)} analyser samples were also cultured. They agreed ${pct(a.pp+a.nn,c.paired)} of the time. The analyser found Strep A ${a.pn} times when culture did not, and missed it ${a.np} times.`, 'Trusted analyser results. Culture is not perfect either, so disagreement is not always analyser error.'],
+    ['Analyser runs with no result', `${c.runsFailedPct}% of runs were invalid, indeterminate or aborted. ${c.poctRepeated} tests were repeated; ${c.poctNoResult} never gave a result.`, 'Used the repeat result where there was one. Left the rest out of positivity.'],
+    ['Swabs not taken to protocol', `${fmt(c.protocolDeviations)} of ${fmt(c.tests)} tests (${pct(c.protocolDeviations,c.tests)}).`, 'Kept them in. Results looked similar to other tests, but the numbers are small.'],
+    ['Visits with no test', `${fmt(c.notEligible)} of ${fmt(c.visits)} visits were not eligible for a test.`, 'Counted as visits, not as tests. Positivity only describes people who were tested.'],
+    ['The last month', 'Data stops on '+new Date(D.dataThrough+'T00:00:00Z').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+'.', 'December 2025 is shown as a part month and left out of every comparison, so it is not mistaken for a drop.'],
+    ['Register start dates', 'No episodes at all before a certain year in: '+c.lateStarters.map(esc).join('; ')+'.', 'Treated early blanks as "not recorded yet", never as zero ARF.'],
+    ['Reporting change', c.reportingChange.map(r=>`From ${r.start.slice(0,4)} notification started in ${r.regions.map(esc).join(', ')}.`).join(' '), 'Did not compare years across the change in those regions.'],
+    ['Link from testing to ARF', `${c.arfLinked} ARF episodes link back to a program visit.`, 'Showed the counts. Made no claim from them.'],
+  ]);
+  document.querySelectorAll('#tChecks td').forEach(td=>td.style.textAlign='left');
+  document.querySelectorAll('#tChecks th').forEach(td=>td.style.textAlign='left');
+})();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>location.reload());
+})();
+</script>
+</body>
+</html>
