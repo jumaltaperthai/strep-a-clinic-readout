@@ -73,8 +73,6 @@ a{color:var(--accent)}
 @media print{
   nav,.filters,.noprint,details,.synthetic{display:none!important}
   body{background:#fff;font-size:12pt}
-  section{display:none!important}
-  section#tab-overview{display:block!important}
   .card,.tile{break-inside:avoid;border-color:#bbb}
   .signoff{display:block;margin-top:24px;border-top:1px solid #999;padding-top:12px}
 }
@@ -143,6 +141,84 @@ th{font-size:12px}
   .wrap{padding:0 16px 48px}
 }
 @media print{ body{display:block} .titlebar,.scrim{display:none!important} }
+
+/* ===== Friendly theme: warmer colours, bigger words, bigger buttons ===== */
+:root{
+  --page:#faf5ec; --surface:#ffffff; --ink:#2b2118; --ink2:#5f5245; --muted:#8c7f70;
+  --grid:#ece3d3; --axis:#cfc3b0; --line:#e8dcc8;
+  --brand:#0e6b63; --brand-hover:#0b5750; --accent:#0e6b63; --nav:#fffaf2; --nav-hover:#f3e9d8; --nav-sel:#e3f1ee;
+  --shadow:0 2px 0 #eadfcb;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --page:#17130f; --surface:#241f1a; --ink:#f7f1e7; --ink2:#d9cdbb; --muted:#a89a87;
+    --grid:#3a322a; --axis:#51473c; --line:#3a322a;
+    --brand:#0e6b63; --accent:#5cc7bb; --nav:#1d1915; --nav-hover:#2c2620; --nav-sel:#23352f; --shadow:0 2px 0 #120f0c; }
+}
+body{font:17px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;grid-template-columns:290px minmax(0,1fr);grid-template-rows:56px auto}
+.titlebar{height:56px}.titlebar .appname{font-size:18px}.titlebar .logo{width:34px;height:34px;border-radius:50%}
+nav{top:56px;height:calc(100vh - 56px);padding:10px 8px 14px;gap:4px}
+nav button,nav a.navlink{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:12px;padding:10px 12px;color:var(--ink);font:inherit;font-size:16px;min-height:46px;background:none;text-decoration:none;cursor:pointer}
+nav a.navlink:hover{background:var(--nav-hover)}
+nav a.navlink svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+nav a.navlink span{flex:1}
+nav button svg{width:22px;height:22px}
+nav .navgroup{font-size:13px;text-transform:none;padding:12px 12px 2px}
+nav button[aria-selected=true]::before{top:12px;bottom:12px;width:4px}
+h1{font-size:30px}h2{font-size:21px}h3{font-size:17px}
+.sub{font-size:18px}
+.small,.card .cap,label,.tile .k,.tile .d{font-size:14.500px}
+.tile,.card,.col{border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.tile .v{font-size:30px}
+select,button.btn,input[type=text],input[type=search],input[type=number],textarea{border-radius:10px!important;border:1.500px solid var(--axis);min-height:44px;font-size:16px}
+select,button.btn{padding:8px 14px;min-height:44px}
+button.btn.primary,#btnPrint,#askSave,.storycard a{background:var(--brand);border-color:var(--brand);color:#fff;border-radius:999px!important;padding:10px 20px}
+table{font-size:15px}th{font-size:14px}
+.pill,.flag .tag{border-radius:999px}
+.chart text{font-size:12px}
+/* home */
+.hometiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:8px 0 14px}
+.hometile{font:inherit;text-align:left;display:grid;gap:2px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);cursor:pointer;min-height:150px;align-content:start}
+.hometile:hover{border-color:var(--accent);transform:translateY(-1px)}
+.hometile .ico{font-size:34px;line-height:1.1}
+.hometile .tt{font-size:19px;font-weight:650;margin-top:6px}
+.hometile .l1{font-size:16px}.hometile .l1 b{font-size:22px}
+.hometile .l2{font-size:14px;color:var(--ink2)}
+/* people cards */
+.board{grid-template-columns:repeat(4,minmax(270px,1fr))}
+.col{min-width:270px;padding:12px}
+.col h3{font-size:18px}.col .hint{font-size:14px}
+.tk{border-radius:14px;padding:12px;font-size:15px;border-left:6px solid var(--axis);background:var(--page)}
+.tk.s-red{border-left-color:#d03b3b}.tk.s-blue{border-left-color:#2a78d6}.tk.s-green{border-left-color:#1baf7a}.tk.s-amber{border-left-color:#fab219}
+.tkh{display:flex;flex-direction:column-reverse;gap:8px;align-items:flex-start}
+.tk .nm{font-size:18px;font-weight:650;line-height:1.2}
+.tk .pid{font-size:13px;color:var(--ink2)}
+.tk .days{margin:8px 0 2px}.tk .days b{font-size:24px;margin-right:4px}
+.tk .why{color:var(--ink2)}
+.tk .nextl{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px dashed var(--axis)}
+.chip{display:inline-block;font-size:13px;font-weight:650;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.tkh .chip{white-space:normal}
+.chip.red{background:#d03b3b;color:#fff}.chip.blue{background:#2a78d6;color:#fff}.chip.green{background:#157f5a;color:#fff}.chip.amber{background:#fab219;color:#2b2118}
+.ptags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ptag{font:inherit;font-size:13px;border:0;border-radius:999px;padding:4px 10px;cursor:pointer;color:#2b2118}
+.tg0{background:#ffd9a8}.tg1{background:#c9e7ff}.tg2{background:#d5f2c4}.tg3{background:#f6d1e6}.tg4{background:#e2dbff}.tg5{background:#fff0a6}
+.tagpick{margin-top:6px}.tagpick summary{font-size:14px;color:var(--accent)}
+.tagpick div{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tk .btns{margin-top:10px;gap:8px}
+.tk button{font-size:14px;min-height:38px;padding:6px 12px;border-radius:999px}
+.tk .btns button.go{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:650}
+.summary .chip{font-size:14px;padding:6px 12px}
+/* community sheet */
+.poster{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:var(--shadow);max-width:820px}
+.poster h2{font-size:30px;margin:0 0 6px}.poster .lead{font-size:20px}
+.poster h3{font-size:22px;margin-top:18px}
+.poster li,.poster p{font-size:18px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:14px 0}
+.pgrid>div{display:flex;gap:12px;align-items:flex-start;background:var(--page);border-radius:14px;padding:14px}
+.pgrid p{margin:0}.pico{font-size:34px;line-height:1}
+.poster .fix{background:var(--note-bg);border:1px solid var(--note-line);border-radius:14px;padding:12px 14px}
+.kind li{margin:.5rem 0}
+@media (max-width:860px){ body{grid-template-columns:minmax(0,1fr)} nav{top:56px;width:300px} body.navopen .scrim{inset:56px 0 0 0} .board{grid-template-columns:repeat(4,84vw)} }
+@media print{ section[hidden]{display:none!important} .poster{border:0;box-shadow:none;padding:0;max-width:none} header{display:none} }
 </style>
 </head>
 <body>
@@ -154,28 +230,51 @@ th{font-size:12px}
 </div>
 
 <nav role="tablist" id="sidenav" aria-label="Sections">
-  <div class="navgroup">See</div>
-  <button role="tab" data-tab="overview" aria-selected="true"><svg viewBox="0 0 20 20"><path d="M3 16V9m5 7V4m5 12v-5m4 5V7" /></svg><span>What is happening</span></button>
-  <button role="tab" data-tab="difference" aria-selected="false"><svg viewBox="0 0 20 20"><path d="M3 6h5l4 8h5M3 14h5l1-2m2-4 1-2h5"/></svg><span>Did it make a difference</span></button>
-  <button role="tab" data-tab="trust" aria-selected="false"><svg viewBox="0 0 20 20"><path d="M10 3 3 16h14L10 3Zm0 5v4m0 2v.5"/></svg><span>Check before you trust</span><i class="count" id="navTrust"></i></button>
+  <button role="tab" data-tab="home" aria-selected="true"><svg viewBox="0 0 20 20"><path d="M3 9.5 10 4l7 5.5V16H3V9.5Zm5 6.5v-4h4v4"/></svg><span>Home</span></button>
   <div class="navgroup">Do</div>
-  <button role="tab" data-tab="team" aria-selected="false"><svg viewBox="0 0 20 20"><path d="M3 9.5 10 4l7 5.5V16H3V9.5Zm5 6.5v-4h4v4"/></svg><span>For the clinic team</span></button>
-  <button role="tab" data-tab="actions" aria-selected="false"><svg viewBox="0 0 20 20"><path d="M4 5.5 5.5 7 8 4m-4 6.5L5.5 12 8 9m-4 6.5L5.5 17 8 14m3-8.5h6m-6 5h6m-6 5h6"/></svg><span>Actions</span><i class="count" id="navActions"></i></button>
-  <button role="tab" data-tab="people" aria-selected="false"><svg viewBox="0 0 20 20"><circle cx="7.5" cy="7" r="2.8"/><path d="M2.5 16c.4-3 2.4-4.5 5-4.5s4.6 1.500 5 4.5m.5-11.500a2.600 2.600 0 0 1 0 5m1.500 2c1.800.6 2.800 2 3 4.500"/></svg><span>People to follow up</span></button>
+  <button role="tab" data-tab="people" aria-selected="false"><svg viewBox="0 0 20 20"><circle cx="7.5" cy="7" r="2.8"/><path d="M2.5 16c.4-3 2.4-4.5 5-4.5s4.6 1.5 5 4.5m.5-11.5a2.6 2.6 0 0 1 0 5m1.5 2c1.800.6 2.800 2 3 4.5"/></svg><span>People to see</span><i class="count" id="navPeople"></i></button>
+  <button role="tab" data-tab="actions" aria-selected="false"><svg viewBox="0 0 20 20"><path d="M4 5.5 5.5 7 8 4m-4 6.5L5.5 12 8 9m-4 6.5L5.5 17 8 14m3-8.5h6m-6 5h6m-6 5h6"/></svg><span>Jobs to do</span><i class="count" id="navActions"></i></button>
+  <button role="tab" data-tab="team" aria-selected="false"><svg viewBox="0 0 20 20"><path d="M4 4h12v12H4V4Zm0 4h12M8 4v12"/></svg><span>Our clinic this week</span></button>
   <button role="tab" data-tab="ask" aria-selected="false"><svg viewBox="0 0 20 20"><path d="M5 3h10v14H5V3Zm3 4h4m-4 3h4m-4 3h2"/></svg><span>Extra questions</span></button>
+  <div class="navgroup">Share</div>
+  <a class="navlink" href="story.html" target="_blank" rel="noopener"><svg viewBox="0 0 20 20"><path d="M10 5c-2-1.300-4.500-1.500-7-1v11c2.500-.5 5-.3 7 1 2-1.300 4.500-1.500 7-1V4c-2.500-.5-5-.3-7 1Zm0 0v11"/></svg><span>Kids' story and game</span></a>
+  <button role="tab" data-tab="share" aria-selected="false"><svg viewBox="0 0 20 20"><path d="M3 8v4l9 4V4L3 8Zm9-1.500c2 .3 3.500 1.700 3.500 3.500s-1.500 3.200-3.500 3.500M5 12.500V16h3v-2.300"/></svg><span>Tell the community</span></button>
+  <div class="navgroup">Look</div>
+  <button role="tab" data-tab="overview" aria-selected="false"><svg viewBox="0 0 20 20"><path d="M3 16V9m5 7V4m5 12v-5m4 5V7" /></svg><span>How we are going</span></button>
+  <button role="tab" data-tab="difference" aria-selected="false"><svg viewBox="0 0 20 20"><path d="M3 6h5l4 8h5M3 14h5l1-2m2-4 1-2h5"/></svg><span>Did the quick test help?</span></button>
+  <button role="tab" data-tab="trust" aria-selected="false"><svg viewBox="0 0 20 20"><path d="M10 3 3 16h14L10 3Zm0 5v4m0 2v.5"/></svg><span>Things to check</span><i class="count" id="navTrust"></i></button>
   <div class="navspacer"></div>
-  <button role="tab" data-tab="about" aria-selected="false"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 9v5m0-7.500v.5"/></svg><span>About and limits</span></button>
+  <button role="tab" data-tab="about" aria-selected="false"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 9v5m0-7.500v.5"/></svg><span>About</span></button>
 </nav>
 <div class="scrim" id="scrim"></div>
 
 <div class="wrap">
 <header>
-  <h1 id="pageTitle">What is happening</h1>
-  <p class="sub" id="pageSub">Testing, positivity and time to treatment, community by community.</p>
+  <h1 id="pageTitle">Home</h1>
+  <p class="sub" id="pageSub">Hello. What would you like to do today?</p>
 </header>
 
+<!-- ================= HOME ================= -->
+<section id="tab-home">
+  <div class="filters"><div><label for="fHome">Which community are you in?</label><select id="fHome"></select></div></div>
+  <div id="homeAlert"></div>
+  <div class="hometiles" id="homeTiles"></div>
+  <p class="small" id="homeToday"></p>
+</section>
+
+<!-- ================= TELL THE COMMUNITY ================= -->
+<section id="tab-share" hidden>
+  <p>Giving the results back builds trust. This is a one-page sheet in plain words for the noticeboard, the store or a community meeting. It thanks people, shows what the swabs found, and never names anyone.</p>
+  <div class="filters">
+    <div><label for="fShare">Community</label><select id="fShare"></select></div>
+    <div class="noprint"><button class="btn primary" id="sharePrint">Print this sheet</button></div>
+  </div>
+  <div class="poster" id="poster"></div>
+  <p class="small noprint">Before it goes up: show it to community leaders or the health board first, and change any words they want changed. It is their story to tell.</p>
+</section>
+
 <!-- ================= BRONZE ================= -->
-<section id="tab-overview">
+<section id="tab-overview" hidden>
   <div class="filters">
     <div><label for="fRegion">Region</label><select id="fRegion"></select></div>
     <div><label for="fComm">Community</label><select id="fComm"></select></div>
@@ -314,6 +413,22 @@ textarea{font:inherit;width:100%;min-height:60px;padding:8px;border:1px solid va
     </div>
   </div>
 
+  <h2>Signs that trust is growing</h2>
+  <p>Trust shows up in small things: people coming back, check-ups happening, the team going out to people. These come from this clinic's own records.</p>
+  <div class="tiles" id="trustTiles"></div>
+  <div class="card kind" style="margin-top:12px">
+    <h3>Small things that build trust</h3>
+    <ul>
+      <li><b>Say hello before anything else.</b> Ask how the family is. The swab can wait a minute.</li>
+      <li><b>Ask before you touch,</b> and say what the swab is for. "Just a little tickle, and we will know while you wait."</li>
+      <li><b>Never blame.</b> If the laundry or the taps are broken, sores are not the family's fault. Say so, and report the repair.</li>
+      <li><b>Bring family in.</b> Offer an interpreter, and let a carer or an aunty stay close.</li>
+      <li><b>Do what you said you would.</b> If you promised to come back Thursday, come back Thursday.</li>
+      <li><b>Respect "not now".</b> Mark it on the person's card and wait. Pushing loses more than it gains.</li>
+    </ul>
+    <p class="small">These are starting points. Local Aboriginal health workers know what works here: ask them to rewrite this list.</p>
+  </div>
+
   <h2>What is broken and needs help</h2>
   <p>Skin sores and sore throats follow when washing is hard. The people who live and work here know first. Tick what is true this week; it is saved on this device and shown as a heads-up for the team.</p>
   <div class="grid2">
@@ -390,11 +505,11 @@ textarea{font:inherit;width:100%;min-height:60px;padding:8px;border:1px solid va
 <!-- ================= PEOPLE ================= -->
 <section id="tab-people" hidden>
 
-  <p>One community's follow-up list, like a simple contact manager. Every card comes from a recorded fact and a date: an injection that is due, a Strep A result with no treatment on record, a lab result still to come. Cards are in date order. Nothing here rates a person's risk or says what care they need: the clinic team decides that.</p>
+  <p>Everyone the clinic is keeping in touch with. Each card shows how many days it has been, whether to reach out or wait, and what to do next. Log each yarn so nobody gets knocked on twice in one week.</p>
   <div class="filters">
     <div><label for="fPplC">Community</label><select id="fPplC"></select></div>
     <div><label for="fPplK">Type</label><select id="fPplK"><option value="all">Everything</option><option value="inj">Injections</option><option value="strep">Strep A tests</option></select></div>
-    <div><label for="fPplQ">Find a person by ID</label><input id="fPplQ" type="search" placeholder="P01234 or G01234" style="font:inherit;padding:8px 10px;border:1px solid var(--axis);border-radius:6px;background:var(--surface);color:var(--ink);min-height:40px"></div>
+    <div><label for="fPplQ">Find a person</label><input id="fPplQ" type="search" placeholder="Name or number" style="font:inherit;padding:8px 10px;border:1px solid var(--axis);border-radius:6px;background:var(--surface);color:var(--ink);min-height:40px"></div>
   </div>
   <p class="small" id="pplToday"></p>
   <div class="summary" id="pplSummary"></div>
@@ -484,25 +599,26 @@ const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).
 /* ---------- tabs ---------- */
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x===b));
-  ['overview','difference','trust','team','actions','people','ask','about'].forEach(t => $('tab-'+t).hidden = t!==b.dataset.tab);
+  ['home','share','overview','difference','trust','team','actions','people','ask','about'].forEach(t => $('tab-'+t).hidden = t!==b.dataset.tab);
   $('pageTitle').textContent = b.querySelector('span').textContent;
   $('pageSub').textContent = SUBS[b.dataset.tab];
   document.body.classList.remove('navopen'); $('burger').setAttribute('aria-expanded','false');
 });
 const SUBS = {
-  overview:'Testing, positivity and time to treatment, community by community.',
-  difference:'Point-of-care testing against communities still waiting, and what cannot be claimed.',
-  trust:'Communities going quiet and data that needs a person to check it.',
+  home:'Hello. What would you like to do today?',
+  share:'A plain sheet to give the results back to the community.',
+  overview:'Swabs, results and how fast people get treated.',
+  difference:'What changed when the quick test arrived, and what we cannot say yet.',
+  trust:'Numbers that need a person to look before anyone relies on them.',
   team:'What is coming, what is broken, this week\'s swabs and a refresher.',
-  actions:'What to do about the findings, and who is best placed to do it.',
-  people:'Who is overdue, who is next, who is coming up and who is waiting.',
-  ask:'A short form the clinic can add at the swab, and what the answers show.',
+  actions:'What the numbers say needs doing, and who is best placed to do it.',
+  people:'Who to reach out to, who can wait, and what to do next.',
+  ask:'A short form the clinic can add at the swab.',
   about:'What this is, who it is for, and what it does not claim.' };
 $('burger').onclick = () => { const open = document.body.classList.toggle('navopen'); $('burger').setAttribute('aria-expanded', open); };
 $('scrim').onclick = () => { document.body.classList.remove('navopen'); $('burger').setAttribute('aria-expanded','false'); };
 $('navTrust').textContent = D.flags.length || '';
-(function(){ let saved={}; try{ saved=JSON.parse(localStorage.getItem('actions')||'{}') }catch(e){}
-  const open = D.actions.filter(a => !saved[a.id] || !['done','no'].includes(saved[a.id].status)).length; $('navActions').textContent = open || ''; })();
+
 
 /* ---------- a small SVG chart (line or stacked bars) with hover ---------- */
 function chart(el, o){
@@ -766,7 +882,7 @@ fillComms(); render();
   fT.onchange=draw;
   $('goal').onchange=()=>{ const c=D.communities[+fT.value], g=store.get('goals',{}); const v=Math.max(1,Math.round(+$('goal').value||1)); g[c.id]=v; store.set('goals',g); draw(); };
   $('cond').addEventListener('change',()=>{ const c=D.communities[+fT.value], all=store.get('conditions',{}); const m={note:$('condNote').value.trim(),when:new Date().toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})};
-    $('cond').querySelectorAll('input[type=checkbox]').forEach(b=>{ if(b.checked) m[b.dataset.k]=true; }); all[c.id]=m; store.set('conditions',all); draw(); });
+    $('cond').querySelectorAll('input[type=checkbox]').forEach(b=>{ if(b.checked){ const was=all[c.id]&&all[c.id][b.dataset.k]; m[b.dataset.k]=typeof was==='string'?was:new Date().toISOString().slice(0,10); } }); all[c.id]=m; store.set('conditions',all); draw(); });
   draw();
 })();
 
@@ -810,54 +926,161 @@ fillComms(); render();
   const pC=$('fPplC'), pK=$('fPplK'), pQ=$('fPplQ');
   pC.innerHTML = D.communities.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join(''); pC.value=startC;
   const COLS = [
-    ['red','Red: overdue or never','Start here. People whose injection is overdue, who have had none in 12 months, or who have a Strep A result with no treatment on record.'],
-    ['next','Next: this week','Due in the next 7 days, or just due and still on time.'],
-    ['coming','Coming up','Due later. The date is on each card.'],
-    ['hold','On hold: waiting','Waiting on something: a lab result, or a person who is away.'],
+    ['red','Reach out now','People we have not seen for too long, or who need something today. Start at the top.'],
+    ['next','This week','Due in the next few days. A friendly reminder is enough.'],
+    ['coming','Later','Nothing to do yet. The date is on each card.'],
+    ['hold','Waiting','Waiting for a lab result, for someone to come back, or because they asked for time.'],
   ];
   const limit = {};
   const tid = t => t.k+'|'+t.id+'|'+t.d;
-  function describe(t){
-    const diff = dnum(t.d)-tnum;
+  const plural = (n,w) => `${n} ${w}${n===1?'':'s'}`;
+  const addDays = (iso,n) => new Date((dnum(iso)+n)*86400000).toISOString().slice(0,10);
+  const TAGS = ['Home visit best','Through family','See at school','Needs a lift','Needs interpreter','Ring first'];
+  // What a card says. Base facts come from the data; the yarn log on this device can soften or pause it.
+  function describe(t, s){
+    const diff = dnum(t.d)-tnum; let o;
     if(t.k==='inj'){
-      const rec = `${t.g} of ${t.n} injections received in the last 12 months`+(t.lg?`, last one ${day(t.lg)}`:'')+`. Every ${t.iv} days.`;
-      if(t.s==='never') return {tag:'Injection', when:'No injection in 12 months', text:`${t.n} were due, none received. Last due ${day(t.d)}. A visit from someone the family trusts may help more than another reminder.`};
-      if(t.s==='red') return {tag:'Injection', when:`Overdue since ${day(t.d)} (${-diff} days)`, text:rec+(t.x?' No later injection is booked: check they are still on the list.':'')};
-      if(diff<=0) return {tag:'Injection', when:`Due ${diff===0?'today':day(t.d)}: still on time`, text:rec};
-      return {tag:'Injection', when:`Due ${day(t.d)} (in ${diff} ${diff===1?'day':'days'})`, text:rec};
-    }
-    const seen = `Seen ${day(t.v)}.`;
-    if(t.s==='hold') return {tag:'Strep A', when: diff>=0 && /lab/.test(t.w) ? `Result expected ${day(t.d)}` : `Since ${day(t.d)}`, text:`${t.w} ${seen}`};
-    if(/Follow-up/.test(t.w)) return {tag:'Strep A', when: diff<0?`Follow-up was due ${day(t.d)}`:`Follow-up due ${day(t.d)}`, text:`${t.w} ${seen} (No due date is recorded, so one week after the visit is assumed.)`};
-    return {tag:'Strep A', when: t.s==='red'?`Result back ${day(t.d)} (${-diff} days ago)`:`Result back ${diff===0?'today':day(t.d)}`, text:`${t.w} ${seen}`};
+      const rec = `${t.g} of ${t.n} injections in the last 12 months`+(t.lg?`. Last one ${day(t.lg)}`:'')+'.';
+      if(t.s==='never') o={kind:'Injection',big:'12 months',sub:'without an injection',chip:['red','Reach out now'],why:`${t.n} were due, none received.`,next:'A home visit from a health worker the family knows. Listen first: ask what makes it hard to come.'};
+      else if(t.s==='red') o={kind:'Injection',big:plural(-diff,'day'),sub:'late for injection',chip:['red','Reach out now'],why:rec+(t.x?' No later injection is booked: check they are still on the list.':''),next:'Ring or drop in to book a time. Offer a lift if that helps.'};
+      else if(t.s==='next') o={kind:'Injection',big:diff>0?plural(diff,'day'):diff===0?'Today':'Due now',sub:diff>0?'until injection':diff===0?'injection due':`since ${day(t.d)}, still on time`,chip:['blue','Reach out this week'],why:rec,next:'A friendly reminder, then book a time that suits them.'};
+      else o={kind:'Injection',big:plural(diff,'day'),sub:`until injection (${day(t.d)})`,chip:['green','No need yet'],why:rec,next:`Nothing to do now. Remind them around ${day(addDays(t.d,-3))}.`};
+    } else if(t.s==='hold' && /lab/.test(t.w)) o={kind:'Strep A swab',big:diff>0?plural(diff,'day'):'Today',sub:'until the lab result',chip:['amber','Wait'],why:`Swab sent to the lab on ${day(t.v)}.`,next:`Check for the result on ${day(t.d)}, then let the family know either way.`};
+    else if(t.s==='hold') o={kind:'Strep A swab',big:plural(-diff,'day'),sub:'since we saw them',chip:['amber','Wait'],why:t.w,next:'Ask family when they are back. If they have moved, let the other clinic know.'};
+    else if(/Follow-up/.test(t.w)) o={kind:'Check-up',big:diff>=0?(diff===0?'Today':plural(diff,'day')):plural(-diff,'day'),sub:diff>=0?'until check-up':'since check-up was due',chip:t.s==='red'?['red','Reach out now']:['blue','Reach out this week'],why:`Check-up asked for at the visit on ${day(t.v)}. (No due date is recorded, so one week is assumed.)`,next:'A quick look at how the sores are healing. Can be done at home.'};
+    else o={kind:'Strep A swab',big:diff===0?'Today':plural(-diff,'day'),sub:'since Strep A was found',chip:['red','Reach out now'],why:'No treatment is written down yet.',next:'Check the notes first in case it was given but not recorded. If not, find them today for a yarn about treatment.'};
+    const log=(s&&s.log)||[], yarn=[...log].reverse().find(l=>l.o==='yarn'), tries=log.filter(l=>l.o==='nothome'&&dnum(l.d)>=tnum-14).length;
+    if(s&&s.state==='hold'&&s.until){ o.chip=['amber',`Wait until ${day(s.until)}`]; o.next='They asked for time. Respect that: no contact before then.'; }
+    else if(s&&s.state==='hold'){ o.chip=['amber','Wait']; }
+    else if(yarn){ o.chip=['green',`Yarned ${day(yarn.d)}`]; o.next='Give them room. Check back in a week unless they come in first.'; }
+    else if(tries>=2 && o.chip[0]!=='green'){ o.chip=['amber','Tried twice: try another way']; o.next='Stop knocking. Ask a family member, a health worker they know, or the school.'; }
+    o.tries=tries; return o;
+  }
+  const colOf = (t,s) => { if(s&&s.state==='done') return 'done'; if(s&&s.state==='hold') return 'hold'; if(s&&s.log&&s.log.some(l=>l.o==='yarn')) return 'coming'; return t.s==='never'?'red':t.s; };
+  function groupsFor(ci, filter){
+    const st=store.get('tickets',{}), groups={red:[],next:[],coming:[],hold:[],done:[]};
+    D.tickets.forEach(t=>{ if(t.c===ci && (!filter||filter(t))) groups[colOf(t,st[tid(t)])].push(t); });
+    groups.red.sort((a,b)=>(a.s==='never'?0:1)-(b.s==='never'?0:1) || a.d.localeCompare(b.d));
+    return groups;
   }
   function drawPeople(){
-    const ci=+pC.value, st=store.get('tickets',{}), q=pQ.value.trim().toUpperCase();
-    const mine = D.tickets.filter(t=>t.c===ci && (pK.value==='all'||t.k===pK.value) && (!q||t.id.includes(q)));
-    const col = t => { const s=st[tid(t)]; if(s&&s.state==='done') return 'done'; if(s&&s.state==='hold') return 'hold'; return t.s==='never'?'red':t.s; };
-    const groups = {red:[],next:[],coming:[],hold:[],done:[]};
-    mine.forEach(t=>groups[col(t)].push(t));
-    groups.red.sort((a,b)=>(a.s==='never'?0:1)-(b.s==='never'?0:1) || a.d.localeCompare(b.d));
-    $('pplToday').innerHTML = `Today in the data is <b>${day(today)} 2025</b>. ${esc(D.communities[ci].name)}: ${fmt(mine.length)} people on the list.`;
-    const never = groups.red.filter(t=>t.s==='never').length;
-    $('pplSummary').innerHTML = [`${never} with no injection in 12 months`,`${groups.red.length-never} overdue`,`${groups.next.length} due this week`,`${groups.coming.length} coming up`,`${groups.hold.length} waiting`].map(x=>`<span class="pill">${x}</span>`).join('');
-    const card = (t,c) => { const d=describe(t), s=st[tid(t)];
-      return `<div class="tk" data-id="${esc(tid(t))}"><div><span class="id">${esc(t.id)}</span> <span class="pill">${d.tag}</span></div><div class="when">${esc(d.when)}</div><div>${esc(d.text)}</div>${s&&s.note?`<div class="small">Note: ${esc(s.note)}</div>`:''}
-        <div class="btns">${c==='done'?'<button data-do="reopen">Reopen</button>':`<button data-do="done">Done</button>${s&&s.state==='hold'?'<button data-do="reopen">Take off hold</button>':'<button data-do="hold">Put on hold</button>'}`}</div></div>`; };
-    $('board').innerHTML = COLS.map(([k,title,hint])=>{ const a=groups[k], n=limit[k]||12;
-      return `<div class="col c-${k}"><h3><span>${title}</span><span>${a.length}</span></h3><p class="hint">${hint}</p>${a.slice(0,n).map(t=>card(t,k)).join('')||'<p class="small">Nobody here.</p>'}${a.length>n?`<button class="btn more" data-more="${k}">Show ${Math.min(25,a.length-n)} more</button>`:''}</div>`; }).join('');
-    $('doneSum').textContent = `Done (${groups.done.length})`; $('doneBox').style.display = groups.done.length?'':'none';
+    const ci=+pC.value, st=store.get('tickets',{}), tags=store.get('personTags',{}), q=pQ.value.trim().toUpperCase();
+    const groups = groupsFor(ci, t=>(pK.value==='all'||t.k===pK.value) && (!q||t.id.includes(q)||t.nm.toUpperCase().includes(q)));
+    const total = groups.red.length+groups.next.length+groups.coming.length+groups.hold.length;
+    $('pplToday').innerHTML = `Today is <b>${day(today)} 2025</b> (the last day in the data). ${esc(D.communities[ci].name)} has ${fmt(total)} people on the list. Names are made up for this demo.`;
+    $('pplSummary').innerHTML = [['red',`${groups.red.length} to reach out to now`],['blue',`${groups.next.length} this week`],['green',`${groups.coming.length} later`],['amber',`${groups.hold.length} waiting`]].map(([c,x])=>`<span class="chip ${c}">${x}</span>`).join('');
+    const card = (t,c) => { const s=st[tid(t)], d=describe(t,s), mine=tags[t.id]||[];
+      const tagHtml = mine.map(x=>`<button class="ptag tg${Math.max(0,TAGS.indexOf(x))%6}" data-untag="${esc(x)}" title="Tap to remove">${esc(x)} &times;</button>`).join('');
+      const picker = `<details class="tagpick"><summary>+ How they like to be reached</summary><div>${TAGS.filter(x=>!mine.includes(x)).map(x=>`<button data-tag="${esc(x)}">${esc(x)}</button>`).join('')}<button data-tag="__other">Other...</button></div></details>`;
+      const btns = c==='done' ? '<button data-do="reopen">Put back on the list</button>'
+        : (s&&(s.state==='hold'||(s.log&&s.log.length))) ? `<button class="go" data-do="done">Sorted</button><button data-do="reopen">Start again</button>`+(s.state!=='hold'?'<button data-do="nothome">Not home</button><button data-do="time">Asked for time</button>':'')
+        : `<button class="go" data-do="yarn">Had a yarn</button><button data-do="nothome">Not home</button><button data-do="time">Asked for time</button><button data-do="done">Sorted</button>`;
+      return `<div class="tk s-${d.chip[0]}" data-id="${esc(tid(t))}" data-pid="${esc(t.id)}">
+        <div class="tkh"><div><div class="nm">${esc(t.nm)}</div><div class="pid">${esc(t.id)} &middot; ${d.kind}</div></div><span class="chip ${d.chip[0]}">${esc(d.chip[1])}</span></div>
+        <div class="days"><b>${esc(d.big)}</b> ${esc(d.sub)}</div>
+        <div class="why">${esc(d.why)}</div>
+        <div class="nextl"><b>What's next:</b> ${esc(d.next)}</div>
+        ${d.tries?`<div class="small">Tried ${plural(d.tries,'time')} in the last two weeks: not home.</div>`:''}${s&&s.note?`<div class="small">Note: ${esc(s.note)}</div>`:''}
+        <div class="ptags">${tagHtml}</div>${c==='done'?'':picker}
+        <div class="btns">${btns}</div></div>`; };
+    $('board').innerHTML = COLS.map(([k,title,hint])=>{ const a=groups[k], n=limit[k]||8;
+      return `<div class="col c-${k}"><h3><span>${title}</span><span>${a.length}</span></h3><p class="hint">${hint}</p>${a.slice(0,n).map(t=>card(t,k)).join('')||'<p class="small">Nobody here.</p>'}${a.length>n?`<button class="btn more" data-more="${k}">Show ${Math.min(20,a.length-n)} more</button>`:''}</div>`; }).join('');
+    $('doneSum').textContent = `Sorted (${groups.done.length})`; $('doneBox').style.display = groups.done.length?'':'none';
     $('doneList').innerHTML = groups.done.map(t=>card(t,'done')).join('');
+    refreshShell();
   }
   function onClick(ev){
-    const more=ev.target.closest('[data-more]'); if(more){ limit[more.dataset.more]=(limit[more.dataset.more]||12)+25; drawPeople(); return; }
-    const b=ev.target.closest('[data-do]'); if(!b) return; const id=b.closest('.tk').dataset.id, st=store.get('tickets',{});
-    if(b.dataset.do==='reopen') delete st[id];
-    else if(b.dataset.do==='done') st[id]={state:'done',note:'Marked done '+new Date().toLocaleDateString('en-AU',{day:'numeric',month:'short'})};
-    else { const why=prompt('What are we waiting for? (for example: away until January, family asked us to come back)'); if(why===null) return; st[id]={state:'hold',note:why.trim()||'On hold'}; }
+    const more=ev.target.closest('[data-more]'); if(more){ limit[more.dataset.more]=(limit[more.dataset.more]||8)+20; drawPeople(); return; }
+    const tk=ev.target.closest('.tk'); if(!tk) return;
+    const tg=ev.target.closest('[data-tag],[data-untag]');
+    if(tg){ const all=store.get('personTags',{}), pid=tk.dataset.pid; let mine=all[pid]||[];
+      if(tg.dataset.untag) mine=mine.filter(x=>x!==tg.dataset.untag);
+      else { let x=tg.dataset.tag; if(x==='__other'){ x=prompt('A few words on how this person likes to be reached (for example: call Aunty first)'); if(!x||!x.trim()) return; x=x.trim().slice(0,40); } if(!mine.includes(x)) mine=mine.concat(x); }
+      all[pid]=mine; store.set('personTags',all); drawPeople(); return; }
+    const b=ev.target.closest('[data-do]'); if(!b) return; const id=tk.dataset.id, st=store.get('tickets',{}), cur=st[id]||{log:[]}; cur.log=cur.log||[];
+    const act=b.dataset.do;
+    if(act==='reopen') delete st[id];
+    else { if(act==='done'){ cur.state='done'; cur.note='Sorted '+day(today); }
+      if(act==='yarn') cur.log.push({d:today,o:'yarn'});
+      if(act==='nothome') cur.log.push({d:today,o:'nothome'});
+      if(act==='time'){ cur.state='hold'; cur.until=addDays(today,14); cur.note='They asked for time. Come back after '+day(cur.until)+'.'; }
+      st[id]=cur; }
     store.set('tickets',st); drawPeople();
   }
   $('board').addEventListener('click',onClick); $('doneList').addEventListener('click',onClick);
+
+  /* ----- home, trust signs, community sheet: all follow one chosen community ----- */
+  const CONDLABEL = {laundry:'The laundry or washing machines',water:'Water or hot water',crowd:'Crowded houses',school:'Sores reported at school',staff:'Clinic short-staffed',stock:'Low on swabs or tubes'};
+  const fH=$('fHome'), fSh=$('fShare'); const opts=D.communities.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join('');
+  fH.innerHTML=opts; fSh.innerHTML=opts; fH.value=startC; fSh.value=startC;
+  let syncing=false;
+  function setCommunity(i){ if(syncing) return; syncing=true; i=String(i); store.set('teamCommunity',i);
+    ['fHome','fShare','fTeam','fPplC','fAskC','fActC'].forEach(id=>{ const el=$(id); if(el.value!==i){ el.value=i; el.dispatchEvent(new Event('change')); } });
+    $('fRegion').value='all'; $('fRegion').dispatchEvent(new Event('change')); $('fComm').value=D.communities[+i].id; $('fComm').dispatchEvent(new Event('change'));
+    syncing=false; for(const k in limit) delete limit[k]; drawHome(); drawTrustSigns(); drawPoster(); }
+  ['fHome','fShare','fTeam','fPplC','fAskC'].forEach(id=>$(id).addEventListener('change',()=>setCommunity($(id).value)));
+  function openActions(ci){ const saved=store.get('actions',{}); return D.actions.filter(a=>(a.c==null||a.c===ci) && !(saved[a.id]&&['done','no'].includes(saved[a.id].status))).length; }
+  function refreshShell(){ const ci=+fH.value; $('navPeople').textContent = groupsFor(ci).red.length || ''; $('navActions').textContent = openActions(ci) || ''; }
+  function weekGoal(ci){ const c=D.communities[ci], wk=D.extra[ci].weeks, prev=wk.slice(0,-1).sort((a,b)=>a-b); return {done:wk[wk.length-1], goal:(store.get('goals',{})[c.id]) || Math.max(1,Math.ceil(prev[Math.floor(prev.length/2)]*1.2))}; }
+  function drawHome(){
+    const ci=+fH.value, c=D.communities[ci], g=groupsFor(ci), w=weekGoal(ci), cond=(store.get('conditions',{})[c.id])||{};
+    const broken=Object.keys(CONDLABEL).filter(k=>cond[k]);
+    $('homeAlert').innerHTML = broken.length ? `<div class="card heads"><h3>&#9888; Needs fixing in ${esc(c.name)}</h3><ul style="margin:.3rem 0;padding-left:1.2rem">${broken.map(k=>{ const since=typeof cond[k]==='string'?Math.max(0,Math.round((Date.now()-Date.parse(cond[k]))/86400000)):null; return `<li><b>${CONDLABEL[k]}</b>${since==null?'':since===0?': reported today':`: reported ${plural(since,'day')} ago`}</li>`; }).join('')}</ul><p class="small">When washing is hard, sores and sore throats follow. Chase the repair, and plan extra skin checks. <button class="linkbtn" data-home="team">Update this list</button></p></div>` : '';
+    const tiles = [
+      ['people','&#128075;','People to see', g.red.length?`<b>${g.red.length}</b> to reach out to now`:'Nobody needs reaching right now', `${g.next.length} more this week`],
+      ['actions','&#9989;','Jobs to do', `<b>${openActions(ci)}</b> open`, 'Things the numbers say need doing'],
+      ['team','&#129514;','This week\'s swabs', `<b>${w.done} of ${w.goal}</b>`, w.done>=w.goal?'Goal reached. Well done.':'Our own weekly goal'],
+      ['story','&#128214;','Kids\' story and game', 'Mia and the Tickle Swab', 'For kids to watch while they wait'],
+      ['share','&#128227;','Tell the community', 'A plain sheet for the noticeboard', 'Give the results back'],
+      ['overview','&#128200;','How we are going', 'Swabs, results and how fast people get treated', ''],
+      ['trust','&#128269;','Things to check', `${D.flags.filter(f=>f.community===c.name).length} for this community`, 'Numbers that need a person to look'],
+      ['ask','&#128221;','Extra questions', 'Housing, washing, kids in the house', 'A short form at the swab'],
+    ];
+    $('homeTiles').innerHTML = tiles.map(([go,icon,title,l1,l2])=>`<button class="hometile" data-home="${go}"><span class="ico" aria-hidden="true">${icon}</span><span class="tt">${title}</span><span class="l1">${l1}</span><span class="l2">${l2}</span></button>`).join('');
+    $('homeToday').textContent = `Showing ${c.name}. Everything on this device is practice data: no real people.`;
+    refreshShell();
+  }
+  $('tab-home').addEventListener('click',ev=>{ const b=ev.target.closest('[data-home]'); if(!b) return; if(b.dataset.home==='story'){ window.open('story.html','_blank','noopener'); return; } goTab(b.dataset.home); window.scrollTo(0,0); });
+  document.querySelector('nav [data-tab=home]').addEventListener('click',drawHome);
+  document.querySelector('nav [data-tab=share]').addEventListener('click',()=>drawPoster());
+  $('actList').addEventListener('change',()=>setTimeout(refreshShell,0));
+
+  function drawTrustSigns(){
+    const ci=+$('fTeam').value, t=D.extra[ci].trust, n10=(a,b)=>b?Math.round(10*a/b):null;
+    const tile=(k,v,d)=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+    $('trustTiles').innerHTML = [
+      tile('People who came back', t.seen>=20?`${n10(t.back,t.seen)} in 10`:'too few', `${fmt(t.back)} of ${fmt(t.seen)} people have been more than once`),
+      tile('Check-ups that happened', t.fa>=10?`${n10(t.fd,t.fa)} in 10`:'too few', `${t.fd} of ${t.fa} asked for in the last 12 months`),
+      tile('Swabs done out in the community', t.v12>=20?`${n10(t.out,t.v12)} in 10`:'too few', 'at outreach or screening days, not at the clinic'),
+      tile('Family and language', `${t.family+t.interp}`, `visits with family also seen (${t.family}) or an interpreter (${t.interp})`),
+    ].join('');
+  }
+  $('fTeam').addEventListener('change',drawTrustSigns);
+
+  function drawPoster(){
+    const ci=+fSh.value, c=D.communities[ci], x=D.extra[ci], t=x.trust, cond=(store.get('conditions',{})[c.id])||{};
+    const sum=D.cells[ci].reduce((a,m)=>{ for(let i=0;i<m.length;i++) a[i]+=m[i]; return a; }, new Array(NK+16).fill(0));
+    const pl=sum[K.pl], pp=sum[K.pp], sdl=sum[NK], sdp=sum[NK+8];
+    const quick = (pp>=10&&pl>=10) ? `With the quick test here, <b>${Math.round(10*sdp/pp)} in 10</b> people with Strep A got their medicine the same day. Before the quick test it was ${Math.round(10*sdl/pl)} in 10.`
+      : c.start ? 'Across all the communities with the quick test, about <b>7 in 10</b> people with Strep A got their medicine the same day. Before, it was 3 in 10.'
+      : 'This community does not have the quick test yet. Where it has arrived, about <b>7 in 10</b> people with Strep A get their medicine the same day, up from 3 in 10.';
+    const broken=Object.keys(CONDLABEL).filter(k=>cond[k]&&['laundry','water'].includes(k));
+    $('poster').innerHTML = `<h2>${esc(c.name)}: what we found together</h2>
+      <p class="lead">Thank you to everyone who came in for a swab this year.</p>
+      <div class="pgrid">
+        <div><span class="pico">&#129514;</span><p><b>${fmt(x.tests12)}</b> swabs in the last 12 months.</p></div>
+        <div><span class="pico">&#9889;</span><p>${quick}</p></div>
+        <div><span class="pico">&#128154;</span><p>Strep A is a germ in sore throats and skin sores. Treated early, it does not get the chance to hurt the heart.</p></div>
+        <div><span class="pico">&#129309;</span><p><b>${fmt(t.back)}</b> people have come back more than once. Coming back for the check-up matters as much as the first visit.</p></div>
+      </div>
+      ${broken.length?`<p class="fix"><b>What needs fixing:</b> ${broken.map(k=>CONDLABEL[k].toLowerCase()).join(' and ')}. We know, and we are chasing it. Sores are harder to stop when washing is hard. That is not any family's fault.</p>`:''}
+      <h3>What helps</h3>
+      <ul><li>Get sores and sore throats checked early. The swab is a little tickle, and the answer comes while you wait.</li><li>Clean clothes, bedding and towels. Tell us if a washing machine or tap is broken.</li><li>Wash hands and faces.</li></ul>
+      <p class="lead">Kids can watch the story and play the germ game while they wait. Come and say hello, even when nobody is sick.</p>
+      <p class="small">No names are used on this sheet. The numbers belong to this community.</p>`;
+  }
+  $('sharePrint').onclick=()=>window.print();
+  drawHome(); drawTrustSigns(); drawPoster();
   pC.onchange=()=>{ for(const k in limit) delete limit[k]; drawPeople(); }; pK.onchange=drawPeople; pQ.oninput=drawPeople;
   drawPeople();
 })();

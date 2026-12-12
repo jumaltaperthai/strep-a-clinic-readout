@@ -284,6 +284,31 @@ for (const r of runs) {
 }
 const weekStarts = Array.from({ length: WEEKS }, (_, i) => isoDay(firstMonday + 7 * i));
 
+// Signs of trust, from what is already recorded (last 12 months unless noted):
+//   back/seen : people seen more than once, out of everyone ever seen here
+//   fd/fa     : follow-ups done, out of follow-ups asked for
+//   out/v12   : visits that happened out in the community (outreach or screening), out of all visits
+//   interp, family : visits where an interpreter was used / family members were also reviewed
+{
+  const outcomeBy = new Map(load('gas_outcomes').map(o => [o.visit_id, o]));
+  const seen = progComms.map(() => new Map());
+  extra.forEach(x => { x.trust = { seen: 0, back: 0, fa: 0, fd: 0, v12: 0, out: 0, interp: 0, family: 0 }; });
+  for (const v of visits) {
+    const ci = cIdx.get(v.community_id); if (ci == null) continue;
+    seen[ci].set(v.participant_id, (seen[ci].get(v.participant_id) || 0) + 1);
+    if (v.visit_date < yearAgo) continue;
+    const tr = extra[ci].trust; tr.v12++;
+    if (/Outreach|Screening/.test(v.recruitment_source)) tr.out++;
+    const t = treatByVisit.get(v.visit_id), o = outcomeBy.get(v.visit_id);
+    if (t) {
+      if (t.referred_for_follow_up === 'Yes') { tr.fa++; if (o && o.follow_up_completed === 'Yes') tr.fd++; }
+      if (t.treatment_comments === 'Interpreter used') tr.interp++;
+      if (t.treatment_comments === 'Family members also reviewed') tr.family++;
+    }
+  }
+  seen.forEach((m, ci) => { extra[ci].trust.seen = m.size; extra[ci].trust.back = [...m.values()].filter(n => n > 1).length; });
+}
+
 // ---------- People to follow up (tickets) ---------------------------------
 // "Today" is the last day in the data. Every status below comes from a recorded
 // fact and a date. Nothing here scores a person's risk or says what care they need.
@@ -350,6 +375,11 @@ const tickets = [];
   }
 }
 tickets.sort((a, b) => a.d.localeCompare(b.d) || a.id.localeCompare(b.id));
+// The dataset has no names (only IDs). So the board reads like a real contact list,
+// each ID gets a made-up first name and initial. The same ID always gets the same name.
+const FIRST = ['Alex', 'Sam', 'Jess', 'Riley', 'Jordan', 'Casey', 'Taylor', 'Jamie', 'Kim', 'Lee', 'Pat', 'Robin', 'Charlie', 'Frankie', 'Billie', 'Ash', 'Max', 'Toni', 'Jo', 'Chris', 'Dana', 'Kerry', 'Lou', 'Mel', 'Nat', 'Ricky', 'Shannon', 'Terry', 'Vic', 'Bobby'];
+const madeUpName = id => { let h = 7; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `${FIRST[h % FIRST.length]} ${'ABCDEFGHJKLMNPRSTW'[(h >>> 8) % 18]}.`; };
+for (const t of tickets) t.nm = madeUpName(t.id);
 
 // ---------- Actions drawn from the findings --------------------------------
 const actions = [];
@@ -377,6 +407,8 @@ progComms.forEach((c, ci) => {
   const exp = [0, 1, 2].map(k => x.season[(nextMonth0 + k) % 12]);
   const avgAll = x.season.reduce((s, m) => s + m[0], 0) / 12, avgNext = exp.reduce((s, m) => s + m[0], 0) / 3;
   if (avgAll >= 3 && avgNext / avgAll >= 1.25) act({ type: 'season', c: ci, title: `Order tubes before the busy season: at least ${Math.ceil(exp.reduce((s, m) => s + m[2], 0) * 1.1)}`, why: `${MONTHS[nextMonth0]} to ${MONTHS[(nextMonth0 + 2) % 12]} is usually the busiest time here: about ${Math.round(avgNext * 3)} tests, against ${Math.round(avgAll * 3)} in an average three months.`, owner: 'Clinic manager', tab: 'team' });
+  if (avgAll >= 3 && avgNext / avgAll >= 1.25) act({ type: 'storyday', c: ci, title: 'Hold a story-and-swab day before the busy season', why: 'A relaxed day at the school or the oval, with the kids\' story and game, food and a health worker families know. People meet the team when nobody is sick, which makes it easier to come in later.', owner: 'Aboriginal health worker with the school', tab: 'team' });
+  if (x.trust.fa >= 10 && x.trust.fd / x.trust.fa < 0.6) act({ type: 'followup', c: ci, title: `Ask why follow-ups are hard: ${x.trust.fa - x.trust.fd} of ${x.trust.fa} did not happen`, why: 'When people do not come back it is often about transport, timing or how the last visit felt, not about not caring. A yarn with families will say more than the numbers.', owner: 'Aboriginal health worker', tab: 'team' });
   const dv = Object.entries(x.dev).sort((a, b) => b[1] - a[1])[0];
   if (dv && dv[1] >= 3) act({ type: 'slip', c: ci, title: `Two-minute refresher at the team meeting: ${dv[0].toLowerCase()}`, why: `Recorded on ${dv[1]} of ${x.tests12} swabs in the last 12 months, the most common slip here.`, owner: 'Clinic manager', tab: 'team' });
   if (!c.poct_start_date) act({ type: 'noanalyser', c: ci, title: `Ask when ${c.community_name} gets an analyser`, why: 'Swabs here still go to the lab. Across the program that means about 3 days to treatment, against less than 1 day where there is an analyser.', owner: 'Program coordinator', tab: 'difference' });

@@ -32,6 +32,22 @@ Clinic managers and program coordinators in Aboriginal Community Controlled Heal
 | Gold | **People to follow up.** A contact-manager board for one community at a time: Red (injection overdue, none in 12 months, or Strep A found with no treatment on record), Next (this week), Coming up (with the date), On hold (waiting on a lab result or a person who is away). Staff can mark done or put on hold with a reason | Tab 6 |
 | Gold | **Extra questions.** A short form a clinic can add at the swab (age, children in the house, housing, washing machine, hot water, plus the clinic's own questions) with a side-by-side table against Strep A results | Tab 7 |
 
+### Built around trust
+
+The real problem is not a missing chart. Many families have good reasons not to trust clinics or medicine, and Strep A follows broken laundries, taps and crowded houses. So the app is designed for a regional clinic team with basic computer skills, and around keeping relationships:
+
+- **Home page with big tiles** in plain words: People to see, Jobs to do, This week's swabs, Kids' story and game, Tell the community.
+- **People to see** reads like a contact list, not a debt list: a name, how many days it has been, a colour chip (Reach out now / Reach out this week / No need yet / Wait), and a "What's next" line.
+- **A yarn log so nobody is pestered.** Staff tap "Had a yarn", "Not home" or "Asked for time". After two tries the card says "Tried twice: try another way". "Asked for time" pauses the card for two weeks.
+- **How each person likes to be reached**: coloured tags such as "Home visit best", "Through family", "Needs a lift", or the team's own words.
+- **Signs that trust is growing**, from the clinic's own records: people who came back, check-ups that happened, swabs done out in the community, visits with family or an interpreter.
+- **Small things that build trust**: a short list for staff (say hello first, ask before you touch, never blame, respect "not now"), to be rewritten by local Aboriginal health workers.
+- **What is broken** shows on the Home page with how many days since it was reported.
+- **Tell the community**: a printable one-page sheet in plain words that gives the results back, thanks people, names nobody, and says broken washing facilities are not any family's fault.
+- **New actions**: hold a story-and-swab day before the busy season; ask families why check-ups are hard when many do not happen.
+
+Names on the people board are made up (the dataset only has IDs), and the page says so.
+
 ### Notes on the people board
 
 - "Today" is the last day in the data (Mon 15 Dec 2025). Statuses use only what was on record by then.
