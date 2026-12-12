@@ -93,6 +93,9 @@ a{color:var(--accent)}
   <button role="tab" data-tab="difference" aria-selected="false">2. Did it make a difference</button>
   <button role="tab" data-tab="trust" aria-selected="false">3. Check before you trust</button>
   <button role="tab" data-tab="team" aria-selected="false">4. For the clinic team</button>
+  <button role="tab" data-tab="actions" aria-selected="false">5. Actions</button>
+  <button role="tab" data-tab="people" aria-selected="false">6. People to follow up</button>
+  <button role="tab" data-tab="ask" aria-selected="false">7. Extra questions</button>
   <button role="tab" data-tab="about" aria-selected="false">About and limits</button>
 </nav>
 
@@ -275,6 +278,102 @@ textarea{font:inherit;width:100%;min-height:60px;padding:8px;border:1px solid va
   </div>
 </section>
 
+<!-- ================= ACTIONS ================= -->
+<section id="tab-actions" hidden>
+<style>
+.act{display:grid;gap:6px}
+.act .top{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.act h3{flex:1;min-width:220px}
+.act select{min-height:36px;padding:4px 8px}
+.act.s-done{opacity:.55}
+.pill{display:inline-block;font-size:.8rem;padding:2px 8px;border-radius:999px;border:1px solid var(--axis);color:var(--ink2);margin-right:6px}
+.linkbtn{font:inherit;background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer}
+.board{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;overflow-x:auto;align-items:start}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:220px}
+.col h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.col .hint{font-size:.8rem;color:var(--ink2);margin:2px 0 8px}
+.col.c-red{border-top:4px solid #d03b3b}.col.c-next{border-top:4px solid var(--poct)}.col.c-coming{border-top:4px solid var(--third)}.col.c-hold{border-top:4px solid var(--warn)}
+.tk{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:.9rem;background:var(--page)}
+.tk .id{font-weight:650}
+.tk .when{font-weight:600}
+.tk .btns{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tk button{font:inherit;font-size:.8rem;padding:4px 10px;border-radius:999px;border:1px solid var(--axis);background:var(--surface);color:var(--ink);cursor:pointer;min-height:30px}
+.more{width:100%;margin-top:4px}
+.summary{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+@media (max-width:900px){.board{grid-template-columns:repeat(4,78vw)}}
+</style>
+  <h2>Actions from the findings</h2>
+  <p>Each action comes from something counted in the data, and names who is best placed to do it. A person decides whether to take it on, and marks where it is up to. Status and notes are saved on this device.</p>
+  <div class="filters">
+    <div><label for="fActC">Show</label><select id="fActC"></select></div>
+    <div><label for="fActS">Status</label><select id="fActS"><option value="open">Open</option><option value="all">All</option><option value="done">Done</option></select></div>
+  </div>
+  <p class="small" id="actCount"></p>
+  <div id="actList"></div>
+</section>
+
+<!-- ================= PEOPLE ================= -->
+<section id="tab-people" hidden>
+  <h2>People to follow up</h2>
+  <p>One community's follow-up list, like a simple contact manager. Every card comes from a recorded fact and a date: an injection that is due, a Strep A result with no treatment on record, a lab result still to come. Cards are in date order. Nothing here rates a person's risk or says what care they need: the clinic team decides that.</p>
+  <div class="filters">
+    <div><label for="fPplC">Community</label><select id="fPplC"></select></div>
+    <div><label for="fPplK">Type</label><select id="fPplK"><option value="all">Everything</option><option value="inj">Injections</option><option value="strep">Strep A tests</option></select></div>
+    <div><label for="fPplQ">Find a person by ID</label><input id="fPplQ" type="search" placeholder="P01234 or G01234" style="font:inherit;padding:8px 10px;border:1px solid var(--axis);border-radius:6px;background:var(--surface);color:var(--ink);min-height:40px"></div>
+  </div>
+  <p class="small" id="pplToday"></p>
+  <div class="summary" id="pplSummary"></div>
+  <div class="board" id="board"></div>
+  <details id="doneBox"><summary id="doneSum"></summary><div id="doneList"></div></details>
+  <p class="small">This is a staff view for the clinic that looks after these people. In real use it would sit behind the clinic's own login, show names from the clinic's own records, and never leave the community-controlled service. The IDs here are synthetic.</p>
+</section>
+
+<!-- ================= EXTRA QUESTIONS ================= -->
+<section id="tab-ask" hidden>
+<style>
+.q{padding:10px 0;border-bottom:1px solid var(--line)}
+.q b{display:block;margin-bottom:6px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts label{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--axis);border-radius:999px;padding:6px 12px;color:var(--ink);font-size:.95rem;cursor:pointer}
+.opts input{margin:0}
+.opts label:has(input:checked){background:var(--poct);border-color:var(--poct);color:#fff}
+.ask input[type=text]{font:inherit;padding:8px 10px;border:1px solid var(--axis);border-radius:6px;background:var(--surface);color:var(--ink);width:100%}
+.xbar{height:10px;border-radius:999px;background:var(--grid);overflow:hidden;min-width:80px}
+.xbar i{display:block;height:100%;background:var(--third)}
+#xData{grid-template-columns:repeat(auto-fit,minmax(400px,1fr))}
+#xData th,#xTabs th{white-space:nowrap}
+</style>
+  <h2>Extra questions at the swab</h2>
+  <p>The swab records tell us <em>who tested positive</em>, not <em>why</em>. A clinic can add a few short questions of its own (housing, washing, children in the house) so the results can be looked at side by side with living conditions. The community decides which questions are asked.</p>
+  <div class="filters"><div><label for="fAskC">Community</label><select id="fAskC"></select></div></div>
+  <div class="grid2">
+    <div class="card ask">
+      <h3>Add an answer sheet</h3>
+      <p class="cap">Asked with the person's say-so, at the same visit as the swab. Any question can be skipped.</p>
+      <div class="q"><b>Sample ID on the swab (optional)</b><input type="text" id="askSample" placeholder="S012345"></div>
+      <div id="askQs"></div>
+      <p><label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:1rem"><input type="checkbox" id="askYes" style="width:20px;height:20px;margin-top:3px"> The person (or their carer) said yes to these answers being recorded.</label></p>
+      <button class="btn" id="askSave">Save answers</button> <span class="small" id="askMsg"></span>
+      <details style="margin-top:14px"><summary>Add your clinic's own question</summary>
+        <div class="q"><b>Question</b><input type="text" id="newQ" placeholder="Is there a working fridge at home?"></div>
+        <div class="q"><b>Answers, separated by commas</b><input type="text" id="newA" placeholder="Yes, No"></div>
+        <button class="btn" id="addQ">Add question</button>
+        <div id="ownQs" style="margin-top:8px"></div>
+      </details>
+    </div>
+    <div class="card">
+      <h3>Side by side: answers and Strep A results</h3>
+      <p class="cap" id="xCap"></p>
+      <div id="xTabs"></div>
+      <p class="noprint" style="margin-top:12px"><button class="btn" id="demoAdd">Add 120 made-up example sheets</button> <button class="btn" id="demoClear">Remove example sheets</button></p>
+      <p class="small">Example sheets are random and only show how the table fills in. They mean nothing. Groups with fewer than 10 tested people are not shown as a percentage.</p>
+    </div>
+  </div>
+  <h2>What the swab records already show</h2>
+  <p class="small">Using what is already recorded (all program communities, synthetic data). A difference between groups shows where to look, not what caused it.</p>
+  <div class="grid2" id="xData"></div>
+</section>
+
 <!-- ================= ABOUT ================= -->
 <section id="tab-about" hidden>
   <h2>What this is</h2>
@@ -310,7 +409,7 @@ const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).
 /* ---------- tabs ---------- */
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x===b));
-  ['overview','difference','trust','team','about'].forEach(t => $('tab-'+t).hidden = t!==b.dataset.tab);
+  ['overview','difference','trust','team','actions','people','ask','about'].forEach(t => $('tab-'+t).hidden = t!==b.dataset.tab);
 });
 
 /* ---------- a small SVG chart (line or stacked bars) with hover ---------- */
@@ -577,6 +676,146 @@ fillComms(); render();
   $('cond').addEventListener('change',()=>{ const c=D.communities[+fT.value], all=store.get('conditions',{}); const m={note:$('condNote').value.trim(),when:new Date().toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})};
     $('cond').querySelectorAll('input[type=checkbox]').forEach(b=>{ if(b.checked) m[b.dataset.k]=true; }); all[c.id]=m; store.set('conditions',all); draw(); });
   draw();
+})();
+
+/* ---------- Actions and People ---------- */
+(function(){
+  const store = { get(k,d){ try{const v=localStorage.getItem(k); return v==null?d:JSON.parse(v)}catch(e){return d} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v))}catch(e){} } };
+  const goTab = t => document.querySelector(`nav button[data-tab=${t}]`).click();
+  const day = iso => new Date(iso+'T00:00:00Z').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).replace(',','');
+  const dnum = iso => Math.round(Date.parse(iso+'T00:00:00Z')/86400000);
+  const today = D.dataThrough, tnum = dnum(today);
+  const startC = store.get('teamCommunity', String(D.communities.findIndex(c=>c.name==='Boab Hill')));
+
+  /* ----- actions ----- */
+  const fC=$('fActC'), fS=$('fActS');
+  fC.innerHTML = '<option value="all">All actions</option><option value="prog">Program-wide only</option>'+D.communities.map((c,i)=>`<option value="${i}">${esc(c.name)} (and program-wide)</option>`).join('');
+  fC.value = startC;
+  const tabName = {trust:'Check before you trust',people:'People to follow up',team:'For the clinic team',difference:'Did it make a difference'};
+  function drawActions(){
+    const saved = store.get('actions',{});
+    const list = D.actions.filter(a => fC.value==='all' || (fC.value==='prog' ? a.c==null : (a.c==null || a.c===+fC.value)))
+      .map(a=>({a, s:saved[a.id]||{status:'todo',note:''}}));
+    const open = list.filter(x=>x.s.status!=='done').length;
+    $('actCount').textContent = `${open} open, ${list.length-open} done.`;
+    const show = list.filter(x => fS.value==='all' || (fS.value==='done') === (x.s.status==='done'));
+    $('actList').innerHTML = show.map(({a,s})=>`<div class="card act s-${s.status}" data-id="${esc(a.id)}">
+      <div class="top"><h3>${esc(a.title)}</h3>
+        <select aria-label="Status"><option value="todo" ${s.status==='todo'?'selected':''}>To do</option><option value="doing" ${s.status==='doing'?'selected':''}>Under way</option><option value="done" ${s.status==='done'?'selected':''}>Done</option><option value="no" ${s.status==='no'?'selected':''}>Not needed</option></select></div>
+      <div><span class="pill">${a.c==null?'Program-wide':esc(D.communities[a.c].name)}</span><span class="pill">For: ${esc(a.owner)}</span></div>
+      <div><b>Why.</b> ${esc(a.why)} <button class="linkbtn" data-go="${a.tab}" ${a.c!=null?`data-c="${a.c}"`:''}>See it on "${tabName[a.tab]}"</button></div>
+      <input type="text" placeholder="Note: who is doing it, by when" value="${esc(s.note||'')}" aria-label="Note" style="font:inherit;padding:6px 8px;border:1px solid var(--axis);border-radius:6px;background:var(--surface);color:var(--ink)">
+    </div>`).join('') || '<p>Nothing to show.</p>';
+  }
+  $('actList').addEventListener('change', ev => { const card=ev.target.closest('.act'); if(!card) return; const all=store.get('actions',{});
+    all[card.dataset.id]={status:card.querySelector('select').value, note:card.querySelector('input').value}; store.set('actions',all); drawActions(); });
+  $('actList').addEventListener('click', ev => { const b=ev.target.closest('[data-go]'); if(!b) return;
+    if(b.dataset.c!=null){ if(b.dataset.go==='people'){ $('fPplC').value=b.dataset.c; drawPeople(); } if(b.dataset.go==='team'){ $('fTeam').value=b.dataset.c; $('fTeam').dispatchEvent(new Event('change')); } }
+    goTab(b.dataset.go); window.scrollTo(0,0); });
+  fC.onchange=drawActions; fS.onchange=drawActions; drawActions();
+
+  /* ----- people ----- */
+  const pC=$('fPplC'), pK=$('fPplK'), pQ=$('fPplQ');
+  pC.innerHTML = D.communities.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join(''); pC.value=startC;
+  const COLS = [
+    ['red','Red: overdue or never','Start here. People whose injection is overdue, who have had none in 12 months, or who have a Strep A result with no treatment on record.'],
+    ['next','Next: this week','Due in the next 7 days, or just due and still on time.'],
+    ['coming','Coming up','Due later. The date is on each card.'],
+    ['hold','On hold: waiting','Waiting on something: a lab result, or a person who is away.'],
+  ];
+  const limit = {};
+  const tid = t => t.k+'|'+t.id+'|'+t.d;
+  function describe(t){
+    const diff = dnum(t.d)-tnum;
+    if(t.k==='inj'){
+      const rec = `${t.g} of ${t.n} injections received in the last 12 months`+(t.lg?`, last one ${day(t.lg)}`:'')+`. Every ${t.iv} days.`;
+      if(t.s==='never') return {tag:'Injection', when:'No injection in 12 months', text:`${t.n} were due, none received. Last due ${day(t.d)}. A visit from someone the family trusts may help more than another reminder.`};
+      if(t.s==='red') return {tag:'Injection', when:`Overdue since ${day(t.d)} (${-diff} days)`, text:rec+(t.x?' No later injection is booked: check they are still on the list.':'')};
+      if(diff<=0) return {tag:'Injection', when:`Due ${diff===0?'today':day(t.d)}: still on time`, text:rec};
+      return {tag:'Injection', when:`Due ${day(t.d)} (in ${diff} ${diff===1?'day':'days'})`, text:rec};
+    }
+    const seen = `Seen ${day(t.v)}.`;
+    if(t.s==='hold') return {tag:'Strep A', when: diff>=0 && /lab/.test(t.w) ? `Result expected ${day(t.d)}` : `Since ${day(t.d)}`, text:`${t.w} ${seen}`};
+    if(/Follow-up/.test(t.w)) return {tag:'Strep A', when: diff<0?`Follow-up was due ${day(t.d)}`:`Follow-up due ${day(t.d)}`, text:`${t.w} ${seen} (No due date is recorded, so one week after the visit is assumed.)`};
+    return {tag:'Strep A', when: t.s==='red'?`Result back ${day(t.d)} (${-diff} days ago)`:`Result back ${diff===0?'today':day(t.d)}`, text:`${t.w} ${seen}`};
+  }
+  function drawPeople(){
+    const ci=+pC.value, st=store.get('tickets',{}), q=pQ.value.trim().toUpperCase();
+    const mine = D.tickets.filter(t=>t.c===ci && (pK.value==='all'||t.k===pK.value) && (!q||t.id.includes(q)));
+    const col = t => { const s=st[tid(t)]; if(s&&s.state==='done') return 'done'; if(s&&s.state==='hold') return 'hold'; return t.s==='never'?'red':t.s; };
+    const groups = {red:[],next:[],coming:[],hold:[],done:[]};
+    mine.forEach(t=>groups[col(t)].push(t));
+    groups.red.sort((a,b)=>(a.s==='never'?0:1)-(b.s==='never'?0:1) || a.d.localeCompare(b.d));
+    $('pplToday').innerHTML = `Today in the data is <b>${day(today)} 2025</b>. ${esc(D.communities[ci].name)}: ${fmt(mine.length)} people on the list.`;
+    const never = groups.red.filter(t=>t.s==='never').length;
+    $('pplSummary').innerHTML = [`${never} with no injection in 12 months`,`${groups.red.length-never} overdue`,`${groups.next.length} due this week`,`${groups.coming.length} coming up`,`${groups.hold.length} waiting`].map(x=>`<span class="pill">${x}</span>`).join('');
+    const card = (t,c) => { const d=describe(t), s=st[tid(t)];
+      return `<div class="tk" data-id="${esc(tid(t))}"><div><span class="id">${esc(t.id)}</span> <span class="pill">${d.tag}</span></div><div class="when">${esc(d.when)}</div><div>${esc(d.text)}</div>${s&&s.note?`<div class="small">Note: ${esc(s.note)}</div>`:''}
+        <div class="btns">${c==='done'?'<button data-do="reopen">Reopen</button>':`<button data-do="done">Done</button>${s&&s.state==='hold'?'<button data-do="reopen">Take off hold</button>':'<button data-do="hold">Put on hold</button>'}`}</div></div>`; };
+    $('board').innerHTML = COLS.map(([k,title,hint])=>{ const a=groups[k], n=limit[k]||12;
+      return `<div class="col c-${k}"><h3><span>${title}</span><span>${a.length}</span></h3><p class="hint">${hint}</p>${a.slice(0,n).map(t=>card(t,k)).join('')||'<p class="small">Nobody here.</p>'}${a.length>n?`<button class="btn more" data-more="${k}">Show ${Math.min(25,a.length-n)} more</button>`:''}</div>`; }).join('');
+    $('doneSum').textContent = `Done (${groups.done.length})`; $('doneBox').style.display = groups.done.length?'':'none';
+    $('doneList').innerHTML = groups.done.map(t=>card(t,'done')).join('');
+  }
+  function onClick(ev){
+    const more=ev.target.closest('[data-more]'); if(more){ limit[more.dataset.more]=(limit[more.dataset.more]||12)+25; drawPeople(); return; }
+    const b=ev.target.closest('[data-do]'); if(!b) return; const id=b.closest('.tk').dataset.id, st=store.get('tickets',{});
+    if(b.dataset.do==='reopen') delete st[id];
+    else if(b.dataset.do==='done') st[id]={state:'done',note:'Marked done '+new Date().toLocaleDateString('en-AU',{day:'numeric',month:'short'})};
+    else { const why=prompt('What are we waiting for? (for example: away until January, family asked us to come back)'); if(why===null) return; st[id]={state:'hold',note:why.trim()||'On hold'}; }
+    store.set('tickets',st); drawPeople();
+  }
+  $('board').addEventListener('click',onClick); $('doneList').addEventListener('click',onClick);
+  pC.onchange=()=>{ for(const k in limit) delete limit[k]; drawPeople(); }; pK.onchange=drawPeople; pQ.oninput=drawPeople;
+  drawPeople();
+})();
+
+/* ---------- Extra questions and cross analysis ---------- */
+(function(){
+  const store = { get(k,d){ try{const v=localStorage.getItem(k); return v==null?d:JSON.parse(v)}catch(e){return d} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v))}catch(e){} } };
+  const BASE = [
+    {id:'result',q:'Strep A result at this visit',a:['Strep A found','Not found','Not tested']},
+    {id:'age',q:'Age',a:['0 to 4','5 to 14','15 to 24','25 to 44','45 and over']},
+    {id:'kids',q:'Children under 15 living in the house',a:['None','1 or 2','3 or more']},
+    {id:'house',q:'Where are they living right now',a:['Own or family home','Staying with others','No fixed place']},
+    {id:'sleep',q:'People sleeping in the house',a:['1 to 4','5 to 8','9 or more']},
+    {id:'wash',q:'Working washing machine or laundry they can use',a:['Yes','No']},
+    {id:'water',q:'Working shower and hot water at home',a:['Yes','No']},
+  ];
+  const fA=$('fAskC'); fA.innerHTML=D.communities.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join('');
+  fA.value=store.get('teamCommunity', String(D.communities.findIndex(c=>c.name==='Boab Hill')));
+  const cid = () => D.communities[+fA.value].id;
+  const questions = () => BASE.concat((store.get('ownQuestions',{})[cid()]||[]));
+  const bars = rows => `<div class="tscroll"><table><thead><tr><th>Group</th><th>Tested</th><th>Strep A found</th><th style="text-align:left">Positivity</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.label)}</td><td>${fmt(r.n)}</td><td>${fmt(r.pos)}</td><td style="text-align:left">${r.n>=10?`<div style="display:flex;gap:8px;align-items:center"><div class="xbar" style="flex:1"><i style="width:${100*r.pos/r.n}%"></i></div><span>${pct(r.pos,r.n)}</span></div>`:'too few to show'}</td></tr>`).join('')}</tbody></table></div>`;
+  function draw(){
+    const qs=questions();
+    $('askQs').innerHTML = qs.map(q=>`<div class="q"><b>${esc(q.q)}</b><div class="opts">${q.a.map(a=>`<label><input type="radio" name="q_${q.id}" value="${esc(a)}"> ${esc(a)}</label>`).join('')}</div></div>`).join('');
+    const own=(store.get('ownQuestions',{})[cid()]||[]);
+    $('ownQs').innerHTML = own.map(q=>`<div class="small">${esc(q.q)} (${q.a.map(esc).join(', ')}) <button class="linkbtn" data-del="${q.id}">remove</button></div>`).join('');
+    const sheets = store.get('sheets',[]).filter(s=>s.c===cid());
+    const tested = sheets.filter(s=>s.ans.result==='Strep A found'||s.ans.result==='Not found');
+    const demo = sheets.filter(s=>s.demo).length;
+    $('xCap').innerHTML = `${esc(D.communities[+fA.value].name)}: ${sheets.length} answer ${sheets.length===1?'sheet':'sheets'} saved on this device`+(demo?` (<b>${demo} are made-up examples</b>)`:'')+`, ${tested.length} with a test result.`;
+    $('xTabs').innerHTML = tested.length ? qs.filter(q=>q.id!=='result').map(q=>{
+      const rows=q.a.map(a=>{ const g=tested.filter(s=>s.ans[q.id]===a); return {label:a,n:g.length,pos:g.filter(s=>s.ans.result==='Strep A found').length}; });
+      return `<h3 style="margin-top:12px">${esc(q.q)}</h3>`+bars(rows); }).join('') : '<p>No answer sheets yet. Save one on the left, or add example sheets to see how this fills in.</p>';
+  }
+  $('askSave').onclick=()=>{
+    if(!$('askYes').checked){ $('askMsg').textContent='Tick the box first: the person needs to say yes.'; return; }
+    const ans={}; questions().forEach(q=>{ const r=document.querySelector(`input[name="q_${q.id}"]:checked`); if(r) ans[q.id]=r.value; });
+    if(!Object.keys(ans).length){ $('askMsg').textContent='Nothing answered yet.'; return; }
+    const all=store.get('sheets',[]); all.push({c:cid(),date:new Date().toISOString().slice(0,10),sample:$('askSample').value.trim(),ans}); store.set('sheets',all);
+    $('askSample').value=''; $('askYes').checked=false; draw(); $('askMsg').textContent='Saved.';
+  };
+  $('addQ').onclick=()=>{ const q=$('newQ').value.trim(), a=$('newA').value.split(',').map(x=>x.trim()).filter(Boolean); if(!q||a.length<2) return;
+    const all=store.get('ownQuestions',{}); (all[cid()] ||= []).push({id:'own'+Date.now(),q,a}); store.set('ownQuestions',all); $('newQ').value=''; $('newA').value=''; draw(); };
+  $('ownQs').addEventListener('click',ev=>{ const b=ev.target.closest('[data-del]'); if(!b) return; const all=store.get('ownQuestions',{}); all[cid()]=(all[cid()]||[]).filter(q=>q.id!==b.dataset.del); store.set('ownQuestions',all); draw(); });
+  $('demoAdd').onclick=()=>{ const all=store.get('sheets',[]), qs=questions(); const pick=a=>a[Math.floor(Math.random()*a.length)];
+    for(let i=0;i<120;i++){ const ans={}; qs.forEach(q=>ans[q.id]=q.id==='result'?(Math.random()<0.42?'Strep A found':'Not found'):pick(q.a)); all.push({c:cid(),date:D.dataThrough,sample:'EXAMPLE',demo:true,ans}); }
+    store.set('sheets',all); draw(); };
+  $('demoClear').onclick=()=>{ store.set('sheets',store.get('sheets',[]).filter(s=>!s.demo)); draw(); };
+  fA.onchange=draw; draw();
+  $('xData').innerHTML = D.crossTabs.map(t=>`<div class="card"><h3>${esc(t.dim)}</h3>${bars(t.rows)}</div>`).join('');
 })();
 
 /* ---------- Trust ---------- */

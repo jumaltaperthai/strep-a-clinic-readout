@@ -28,6 +28,24 @@ Clinic managers and program coordinators in Aboriginal Community Controlled Heal
 | Silver | Point-of-care against communities still waiting for an analyser (same months), and each community against itself; ARF follow-through with what cannot be claimed; modelled programs by region; quiet communities and untrustworthy data flagged | Tabs 2 and 3 |
 | Gold | **A page the clinic team comes back to, built around trust.** A seasonal outlook from the clinic's own history (what is likely coming, how many tubes to have ready); the clinic's own weekly swab goal ("4 of 5 this week"); a "what is broken" list where people who live there report laundries, water and crowding so the team gets a heads-up; a swab and analyser refresher with the clinic's own feedback; and a picture story with a germ-popping game for kids to watch while they wait | Tab 4, `docs/story.html` |
 
+| Gold | **Actions.** 122 actions generated from the findings (ring a quiet clinic, check an analyser, plan home visits, order tubes before the busy season), each with a reason, a named role and a status a person sets | Tab 5 |
+| Gold | **People to follow up.** A contact-manager board for one community at a time: Red (injection overdue, none in 12 months, or Strep A found with no treatment on record), Next (this week), Coming up (with the date), On hold (waiting on a lab result or a person who is away). Staff can mark done or put on hold with a reason | Tab 6 |
+| Gold | **Extra questions.** A short form a clinic can add at the swab (age, children in the house, housing, washing machine, hot water, plus the clinic's own questions) with a side-by-side table against Strep A results | Tab 7 |
+
+### Notes on the people board
+
+- "Today" is the last day in the data (Mon 15 Dec 2025). Statuses use only what was on record by then.
+- Every card comes from a recorded fact and a date, and cards are in date order. Nothing scores a person's risk or says what care they need. That stays with the clinic team.
+- Injection cards come from the ARF/RHD register's injection schedule. For 246 people the schedule has no later injection booked; they are shown as overdue with a note to check they are still on the list.
+- The dataset records no follow-up due date, so one week after the visit is assumed, and the card says so.
+- It is a staff view for the clinic that looks after these people. In real use it sits behind the clinic's own login and never leaves the community-controlled service.
+
+### Notes on the extra questions
+
+- Answers are recorded only when the person says yes, any question can be skipped, and the community decides which questions are asked.
+- The example sheets are random and say so on screen. Groups under 10 are not shown as percentages.
+- From what is already recorded: positivity is about the same at every age (41% to 44%), and higher when skin sores are present (48% against 31%).
+
 ### Why Gold looks like this
 
 Many people in remote communities have good reasons not to trust clinics or medicine, and Strep A follows broken things: laundries, taps, crowded houses. So Gold is less about more charts and more about being useful and welcome:

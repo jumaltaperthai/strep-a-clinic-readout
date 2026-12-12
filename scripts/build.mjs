@@ -284,6 +284,125 @@ for (const r of runs) {
 }
 const weekStarts = Array.from({ length: WEEKS }, (_, i) => isoDay(firstMonday + 7 * i));
 
+// ---------- People to follow up (tickets) ---------------------------------
+// "Today" is the last day in the data. Every status below comes from a recorded
+// fact and a date. Nothing here scores a person's risk or says what care they need.
+//   never   : on the injection list, 6+ injections due in the last 12 months, none received
+//   red     : overdue (injection more than 7 days late; positive Strep A result with no treatment on record)
+//   next    : due within the next 7 days (or due in the last 7 days and still inside the on-time window)
+//   coming  : due later, with the date
+//   hold    : waiting on something outside the clinic's hands (lab result, person away)
+const asOf = lastVisit, asDay = throughDay;
+const tickets = [];
+{
+  const doses = load('prophylaxis_doses');
+  const byPatient = groupBy(doses, d => d.patient_id);
+  for (const [pid, a] of byPatient) {
+    const pt = patById.get(pid); if (!pt || pt.death_date) continue;
+    const ci = cIdx.get(pt.community_id); if (ci == null) continue;
+    a.sort((x, y) => x.scheduled_date.localeCompare(y.scheduled_date));
+    const past = a.filter(d => d.scheduled_date <= asOf); if (!past.length) continue;
+    const lastDue = past.at(-1);
+    if (asDay - dayOf(lastDue.scheduled_date) > 60) continue; // no longer on the active injection list
+    const given = d => d.given_date && d.given_date <= asOf;
+    const yr = past.filter(d => asDay - dayOf(d.scheduled_date) <= 365);
+    const givenYr = yr.filter(given);
+    const future = a.find(d => d.scheduled_date > asOf);
+    const nextDate = future ? future.scheduled_date : isoDay(dayOf(lastDue.scheduled_date) + +lastDue.interval_days);
+    const lastGiven = past.filter(given).at(-1)?.given_date || null;
+    let s, d;
+    if (yr.length >= 6 && givenYr.length === 0) { s = 'never'; d = lastDue.scheduled_date; }
+    else if (!given(lastDue)) { d = lastDue.scheduled_date; s = asDay - dayOf(d) > 7 ? 'red' : 'next'; }
+    else { d = nextDate; s = dayOf(d) - asDay <= 7 ? 'next' : 'coming'; }
+    // The schedule has no later injection booked and the worked-out date has passed:
+    // overdue, but a person should confirm they are still on the injection list.
+    const gap = !future && dayOf(d) < asDay - 7 && s === 'next';
+    if (gap) s = 'red';
+    tickets.push({ k: 'inj', id: pid, c: ci, s, d, g: givenYr.length, n: yr.length, iv: +lastDue.interval_days, lg: lastGiven, ...(gap ? { x: 1 } : {}) });
+  }
+  const outcomeByVisit = new Map(load('gas_outcomes').map(o => [o.visit_id, o]));
+  for (const t of tests) {
+    const v = vById.get(t.visit_id), ci = cIdx.get(v.community_id); if (ci == null) continue;
+    const age = asDay - dayOf(v.visit_date); if (age > 30) continue;
+    const tr = treatByVisit.get(t.visit_id), oc = outcomeByVisit.get(t.visit_id);
+    const resultDay = dayOf(t.sample_collection_date) + Math.ceil(+t.result_turnaround_hours / 24);
+    const base = { k: 'strep', id: v.participant_id, c: ci, v: v.visit_date };
+    if (t.test_type !== 'PoCT' && dayOf(t.sample_collection_date) + (+t.result_turnaround_hours) / 24 > asDay) {
+      tickets.push({ ...base, s: 'hold', d: isoDay(resultDay), w: 'Swab sent to the lab. Result expected about this date.' });
+      continue;
+    }
+    const treatedByNow = tr.treated_for_gas_skin_infection === 'Yes' && tr.treatment_date <= asOf;
+    if (isPos(t) && !treatedByNow) {
+      const backDay = t.test_type === 'PoCT' ? dayOf(v.visit_date) : resultDay;
+      const away = oc && /Moved to another community|Not located/.test(oc.comments || '');
+      if (away) tickets.push({ ...base, s: 'hold', d: v.visit_date, w: `Strep A found, no treatment on record. Note says: ${oc.comments.toLowerCase()}.` });
+      else tickets.push({ ...base, s: asDay - backDay > 3 ? 'red' : 'next', d: isoDay(backDay), w: 'Strep A found. No treatment on record yet.' });
+      continue;
+    }
+    // follow-up asked for at the visit and not yet recorded. The dataset has no follow-up due date,
+    // so one week after the visit is assumed.
+    if (tr.referred_for_follow_up === 'Yes' && oc && oc.follow_up_completed === 'No' && age <= 21) {
+      const due = dayOf(v.visit_date) + 7;
+      const away = /Moved to another community|Not located/.test(oc.comments || '');
+      tickets.push({ ...base, s: away ? 'hold' : due < asDay - 7 ? 'red' : due <= asDay + 7 ? 'next' : 'coming', d: isoDay(due),
+        w: away ? `Follow-up asked for. Note says: ${oc.comments.toLowerCase()}.` : 'Follow-up check asked for at the last visit.' });
+    }
+  }
+}
+tickets.sort((a, b) => a.d.localeCompare(b.d) || a.id.localeCompare(b.id));
+
+// ---------- Actions drawn from the findings --------------------------------
+const actions = [];
+const act = (o) => actions.push({ id: `${o.type}|${o.c ?? 'all'}|${o.key || ''}`, ...o });
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// from the flags
+const flagGroups = groupBy(flags, f => f.kind + '|' + f.community);
+for (const [key, fs] of flagGroups) {
+  const [kind, name] = key.split('|'); const ci = progComms.findIndex(c => c.community_name === name); const f = fs[0];
+  if (kind === 'quiet') act({ type: 'quiet', c: ci, key: f.last, title: `Ring ${f.clinic} about the quiet months (${f.when})`, why: f.saw, owner: 'Program coordinator', tab: 'trust' });
+  if (kind === 'analyser') act({ type: 'analyser', c: ci, key: f.last, title: `Check the analyser and tube storage at ${f.clinic}`, why: fs.map(x => `${x.when}: ${x.saw}`).join(' '), owner: 'Point-of-care coordinator', tab: 'trust' });
+  if (kind === 'records') act({ type: 'records', c: ci, key: 'start', title: `Confirm the analyser start date for ${name}`, why: `${fs.length} lab ${fs.length === 1 ? 'culture is' : 'cultures are'} dated after the start date on record (${progComms[ci].poct_start_date}).`, owner: 'Clinic manager', tab: 'trust' });
+}
+// per community, from the people list and the clinic's own numbers
+const nextMonth0 = (+asOf.slice(5, 7)) % 12;
+progComms.forEach((c, ci) => {
+  const mine = tickets.filter(t => t.c === ci);
+  const never = mine.filter(t => t.s === 'never').length;
+  const overdue = mine.filter(t => t.k === 'inj' && t.s === 'red').length;
+  const pos = mine.filter(t => t.k === 'strep' && t.s === 'red' && /Strep A found/.test(t.w)).length;
+  if (pos) act({ type: 'untreated', c: ci, title: `Find ${pos} ${pos === 1 ? 'person' : 'people'} with Strep A and no treatment on record`, why: 'Positive results from the last 30 days with nothing recorded as given. It may be a records gap, or the person was not found.', owner: 'Clinic nurse and health worker', tab: 'people' });
+  if (never) act({ type: 'never', c: ci, title: `Plan home visits for ${never} ${never === 1 ? 'person' : 'people'} with no injection in 12 months`, why: 'These people are on the injection list but have not received one in the last year. Another reminder is unlikely to help. A visit from someone the family trusts might.', owner: 'Aboriginal health worker', tab: 'people' });
+  if (overdue >= 5) act({ type: 'overdue', c: ci, title: `Run a catch-up injection day: ${overdue} people are overdue`, why: 'Their last injection is more than a week late. A set day, with transport and the kids\' story on, makes it easier to come.', owner: 'RHD nurse', tab: 'people' });
+  const x = extra[ci];
+  const exp = [0, 1, 2].map(k => x.season[(nextMonth0 + k) % 12]);
+  const avgAll = x.season.reduce((s, m) => s + m[0], 0) / 12, avgNext = exp.reduce((s, m) => s + m[0], 0) / 3;
+  if (avgAll >= 3 && avgNext / avgAll >= 1.25) act({ type: 'season', c: ci, title: `Order tubes before the busy season: at least ${Math.ceil(exp.reduce((s, m) => s + m[2], 0) * 1.1)}`, why: `${MONTHS[nextMonth0]} to ${MONTHS[(nextMonth0 + 2) % 12]} is usually the busiest time here: about ${Math.round(avgNext * 3)} tests, against ${Math.round(avgAll * 3)} in an average three months.`, owner: 'Clinic manager', tab: 'team' });
+  const dv = Object.entries(x.dev).sort((a, b) => b[1] - a[1])[0];
+  if (dv && dv[1] >= 3) act({ type: 'slip', c: ci, title: `Two-minute refresher at the team meeting: ${dv[0].toLowerCase()}`, why: `Recorded on ${dv[1]} of ${x.tests12} swabs in the last 12 months, the most common slip here.`, owner: 'Clinic manager', tab: 'team' });
+  if (!c.poct_start_date) act({ type: 'noanalyser', c: ci, title: `Ask when ${c.community_name} gets an analyser`, why: 'Swabs here still go to the lab. Across the program that means about 3 days to treatment, against less than 1 day where there is an analyser.', owner: 'Program coordinator', tab: 'difference' });
+});
+// program-wide
+act({ type: 'hl7', title: 'Count each analyser message once in the data feed', why: `${hl7Dupes} of ${hl7Ids.length} analyser messages were sent twice with the same ID. Left in, they would inflate test counts.`, owner: 'Data manager', tab: 'trust' });
+act({ type: 'conditions', title: 'Start a shared log of laundries, water and housing repairs', why: 'The dataset has no information on washing facilities or weather, so the dashboard cannot warn about them. Communities know first: agree with them how it is recorded and who sees it.', owner: 'Program coordinator with community leaders', tab: 'team' });
+act({ type: 'arf', title: 'Agree with communities what to measure for ARF', why: `Only ${arfVisits.size} register episodes link to a program visit, so the effect on ARF cannot be shown yet.`, owner: 'Program lead with community leaders', tab: 'difference' });
+
+// ---------- Cross analysis the dataset already supports --------------------
+// Positivity by things already recorded about the person or the visit.
+const partById = new Map(load('gas_participants').map(x => [x.participant_id, x]));
+const cross = {};
+const bump = (dim, label, t) => { const o = ((cross[dim] ||= {})[label] ||= { n: 0, pos: 0 }); if (isPos(t) || isNeg(t)) { o.n++; if (isPos(t)) o.pos++; } };
+const ageBand = a => a < 5 ? '0 to 4' : a < 15 ? '5 to 14' : a < 25 ? '15 to 24' : a < 45 ? '25 to 44' : '45 and over';
+for (const t of tests) {
+  const v = vById.get(t.visit_id), pp = partById.get(v.participant_id);
+  const age = Math.floor((dayOf(v.visit_date) - dayOf(pp.date_of_birth)) / 365.25);
+  bump('Age', ageBand(age), t);
+  bump('Skin sores at the visit', v.skin_sores_present === 'Yes' ? 'Sores present' : 'No sores', t);
+  bump('Where the person is staying', pp.community_of_residence === pp.community_currently_staying_in ? 'At home community' : 'Staying away from home', t);
+  bump('How they came in', v.recruitment_source.replace(' (Please specify)', ''), t);
+}
+const crossOrder = { Age: ['0 to 4', '5 to 14', '15 to 24', '25 to 44', '45 and over'] };
+const crossTabs = Object.entries(cross).map(([dim, o]) => ({ dim, rows: (crossOrder[dim] || Object.keys(o).sort()).map(label => ({ label, ...o[label] })) }));
+
 // ---------- write ----------------------------------------------------------
 const out = {
   built: new Date().toISOString().slice(0, 10),
@@ -292,7 +411,7 @@ const out = {
   communities: progComms.map(c => ({ id: c.community_id, name: c.community_name, clinic: c.clinic_name, region: c.region_id, start: c.poct_start_date || null })),
   cells: packed,
   concurrent, eventStudy, arfLinkRows, arfLinkByType: byType, arfYears, arfByGroup, regYears, regionArf, flags, checks,
-  extra, weekStarts,
+  extra, weekStarts, tickets, actions, crossTabs,
 };
 mkdirSync(join(ROOT, 'docs'), { recursive: true });
 writeFileSync(join(ROOT, 'docs', 'data.js'), '// Built by scripts/build.mjs from the synthetic CSVs. Do not edit by hand.\nwindow.DATA = ' + JSON.stringify(out) + ';\n');
